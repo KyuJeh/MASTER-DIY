@@ -141,6 +141,8 @@ jobs:
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import android.content.ClipboardManager;
+          import android.content.Context;
           import android.webkit.PermissionRequest;
           import android.graphics.Color;
           import android.view.KeyEvent;
@@ -341,6 +343,14 @@ jobs:
                           o.setOrientationLocked(true);
                           o.setCaptureActivity(PortraitCaptureActivity.class);
                           scanner.launch(o);
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void copyText(final String t) {
+                      runOnUiThread(() -> {
+                          ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                          if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("SKU", t));
                       });
                   }
 
