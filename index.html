@@ -280,6 +280,17 @@ input[type=text],input[type=number]{padding:10px 12px;font-size:15px}
 .kc{border:0}.pca{border:0}.pce .big{border:0;box-shadow:0 14px 26px -10px rgba(214,150,0,.8)}
 .qrow.lift{box-shadow:var(--shl)}
 .qcard{box-shadow:var(--shl)}
+
+.ttl b,.ttl small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swp{display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh);color:var(--tx);font-weight:800;font-size:13px;flex:none}
+.swp svg{width:18px;height:18px;color:var(--act)}
+.cpy{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:0;background:var(--tx);color:var(--bg);font-weight:800;font-size:14px;box-shadow:var(--shl);opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.cpy.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.cpy:active{transform:translate(-50%,0) scale(.96)}
+.cpy svg{width:18px;height:18px}
+.tg.nk{background:var(--bad);color:#fff}
+.dkm b{font-weight:800}
+#toast{bottom:calc(158px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -321,15 +332,17 @@ input[type=text],input[type=number]{padding:10px 12px;font-size:15px}
 </div>
 
 <div class="view" id="v-pc">
-  <div class="top"><button class="ib bk" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl"><b>Price Checker</b><small id="pcSub"></small></div><button class="ib mb" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div>
+  <div class="top"><button class="ib bk" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl"><b>Price Checker</b><small id="pcSub"></small></div><button class="swp" id="pcSw"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span data-t>Keep</span></button><button class="ib mb" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div>
   <div class="wrap" id="pcMain"></div>
+  <button class="cpy" id="pcCopy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span id="pcCopyT"></span></button>
   <div class="pcbar"><input type="text" id="pcq" autocomplete="off" enterkeyhint="search" data-tp="Ketik SKU / nama" placeholder="Ketik SKU / nama"><button class="ib pcgo" id="pcGo" aria-label="Search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button><button class="pcscan" id="pcScan" aria-label="Scan"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg></button></div>
 </div>
 
 <div class="view" id="v-dk">
-  <div class="stk"><div class="top"><button class="ib bk" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl"><b>Data Keep</b><small id="dkSub"></small></div><button class="ib mb" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div>
+  <div class="stk"><div class="top"><button class="ib bk" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl"><b>Data Keep</b><small id="dkSub"></small></div><button class="swp" id="dkSw"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><path d="M8 9v6M12 9v6M16 9v6"/></svg><span data-t>Harga</span></button><button class="ib mb" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div>
   <div class="tabs"><div class="seg seg3" id="sgDk" data-v="0"><i></i><button data-v="0"></button><button data-v="1"></button><button data-v="2"></button></div></div></div>
   <div class="wrap" id="dkMain"></div>
+  <button class="cpy" id="dkCopy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span id="dkCopyT"></span></button>
   <div class="pcbar"><button class="dkup" id="dkUp" aria-label="Update"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14-4.9M4 4v4h4M4 13a8 8 0 0014 4.9M20 20v-4h-4"/></svg></button><input type="text" id="dkq" autocomplete="off" enterkeyhint="search" data-tp="Cari keep / SKU" placeholder="Cari keep / SKU"><button class="pcscan" id="dkScan" aria-label="Scan"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg></button></div>
 </div>
 
@@ -1905,7 +1918,7 @@ const fmtN=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:2});
 function buildPC(rows){PC.rows=rows;PC.map=new Map();PC.nm=rows.map(r=>String(r[7]||'').toLowerCase());for(const r of rows)if(r[6])PC.map.set(String(r[6]).trim(),r);for(const r of rows)PC.map.set(String(r[0]).trim(),r)}
 /* tampilan Price Checker */
 const IC_SC='<svg class="i" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><path d="M8 9v6M12 9v6M16 9v6"/></svg>';
-function pcRender(){
+function pcRender0(){
   const m=$('#pcMain');
   if(!PC.rows.length){m.innerHTML='<div class="pce"><div class="big">'+IC_SC+'</div><div>'+esc(tr('Belum ada data. Upload Tarikan Data di panel samping'))+'</div><button class="pri op" style="width:auto;padding:10px 22px">'+esc(tr('Buka setelan'))+'</button></div>';return}
   if(pcSug!==null){
@@ -1916,7 +1929,7 @@ function pcRender(){
   const r=lastQ.r;
   if(!r){m.innerHTML='<div class="pcc nf"><div class="pcn">'+esc(tr('SKU tidak ditemukan'))+'</div><div class="pcs">'+esc(lastQ.q)+'</div></div>';return}
   const st=Number(r[3]);
-  m.innerHTML='<div class="pcc"><small class="k">'+esc(tr('Harga'))+'</small><div class="pcp">Rp '+fmtN(r[2])+'</div>'
+  m.innerHTML='<div class="pcc"><div class="pcn">'+esc(r[7]||r[0])+'</div><div class="pcs">SKU '+esc(r[0])+'</div><small class="k" style="margin-top:10px">'+esc(tr('Harga'))+'</small><div class="pcp">Rp '+fmtN(r[2])+'</div>'
    +'<div class="pca"><small class="k">'+esc(tr('Alamat'))+'</small><div class="v">'+esc(r[1]||'-')+'</div></div>'
    +'<div class="pcg"><div class="gb"><small class="k">QTY</small><div class="v"'+(st<=0?' style="color:var(--bad)"':'')+'>'+esc(isNaN(st)?(r[3]||'-'):fmtN(st))+'</div></div>'
    +'<div class="gb"><small class="k">Keep Box</small><div class="v">'+esc(r[5]||'-')+'</div></div></div>'
@@ -2028,7 +2041,7 @@ $('#kgo').onclick=()=>{
 };
 (async()=>{try{const d=await idb.get('tarikan');if(d){buildPC(d.rows);PC.t=d.t}const k=await idb.get('keep');if(k)KP=k;const h=await idb.get('khist');if(h)HS=h}catch(e){}buildKX();pcUi();kUi();dkUi()})();
 /* ===== Data Keep ===== */
-Object.assign(EN,{'Data keep dari link spreadsheet, double box dan box urut':'Keep data from spreadsheet link, double box and sequential box','Semua':'All','Double box':'Double box','Box urut':'Sequential box','Anomali':'Anomalies','Riwayat Perubahan':'Change History','Cari keep / SKU':'Search keep / SKU','Belum ada data. Tekan tombol hijau untuk unduh':'No data yet. Tap the green button to download','Belum ada data. Atur Upload link data keep di panel samping':'No data yet. Set the keep data link in the side panel','Tidak ada hasil':'No results','Atur link data keep di panel samping':'Set the keep data link in the side panel','Simpan link':'Save link','Salah submit':'Wrong submit','Beda kode':'Different code','Belum hapus':'Not removed','Belum greentag':'No greentag yet','Upload Tarikan Data dulu':'Upload Pulled Data first','Tidak ada anomali':'No anomalies','Belum ada riwayat':'No history yet','Ditambah':'Added','Dikurangi':'Removed','Qty berubah':'Qty changed','anomali':'anomalies','Harga':'Price'});
+Object.assign(EN,{'Keep':'Keep','Salin':'Copy','disalin':'copied','Tidak ada di keep':'Not in keep','Data keep dari link spreadsheet, double box dan box urut':'Keep data from spreadsheet link, double box and sequential box','Semua':'All','Double box':'Double box','Box urut':'Sequential box','Anomali':'Anomalies','Riwayat Perubahan':'Change History','Cari keep / SKU':'Search keep / SKU','Belum ada data. Tekan tombol hijau untuk unduh':'No data yet. Tap the green button to download','Belum ada data. Atur Upload link data keep di panel samping':'No data yet. Set the keep data link in the side panel','Tidak ada hasil':'No results','Atur link data keep di panel samping':'Set the keep data link in the side panel','Simpan link':'Save link','Salah submit':'Wrong submit','Beda kode':'Different code','Belum hapus':'Not removed','Belum greentag':'No greentag yet','Upload Tarikan Data dulu':'Upload Pulled Data first','Tidak ada anomali':'No anomalies','Belum ada riwayat':'No history yet','Ditambah':'Added','Dikurangi':'Removed','Qty berubah':'Qty changed','anomali':'anomalies','Harga':'Price'});
 let HS=[],DK={tab:0,q:'',items:[],shown:0},KX=null,dkT=null;
 const baseOf=k=>String(k).trim().toUpperCase().replace(/(\d)[A-Z]+$/,'$1');
 const cmpN=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
@@ -2063,15 +2076,22 @@ function dkItems(){
   const list=DK.tab===1?KX.dbl:KX.urt;
   return list.filter(s=>{if(!q)return true;const rs=KX.bySku.get(s);return s.toUpperCase().includes(q)||rs.some(r=>r[0].toUpperCase().includes(q)||r[2].toUpperCase().includes(q))}).map(s=>({t:1,s,rs:KX.bySku.get(s)}));
 }
-function dkRender(){
-  const m=$('#dkMain');
+function nkRow(){
+  const raw=DK.q.trim();if(DK.tab!==0||!raw||!PC.rows.length)return null;
+  const p=PC.map.get(raw);return p&&!KX.bySku.has(String(p[0]).trim())?p:null;
+}
+function nkHtml(p){
+  return '<div class="dki"><div class="dkt"><b>'+esc(p[0])+'</b><span class="tg nk">'+esc(tr('Tidak ada di keep'))+'</span><em>QTY '+fmtN(p[3])+'</em></div>'+(p[7]?'<div class="dkn">'+esc(p[7])+'</div>':'')+'<div class="dkm"><span>'+esc(tr('Alamat'))+':</span><b>'+esc(p[1]||'-')+'</b><span>Rp '+fmtN(p[2])+'</span></div></div>';
+}
+function dkRender0(){
+  const m=$('#dkMain');DK.nk=null;
   if(!KP.rows.length){
     m.innerHTML='<div class="pce"><div class="big">'+IC_BOX+'</div><div>'+esc(tr(keepLink?'Belum ada data. Tekan tombol hijau untuk unduh':'Belum ada data. Atur Upload link data keep di panel samping'))+'</div>'+(keepLink?'':'<button class="pri op" style="width:auto;padding:10px 22px">'+esc(tr('Buka setelan'))+'</button>')+'</div>';
     DK.items=[];return;
   }
-  DK.items=dkItems();DK.shown=0;
-  if(!DK.items.length){m.innerHTML='<div class="pce"><div>'+esc(tr('Tidak ada hasil'))+'</div></div>';return}
-  m.innerHTML='<div id="dkl"></div>';dkMore();$('#v-dk').scrollTop=0;
+  DK.items=dkItems();DK.shown=0;DK.nk=nkRow();
+  if(!DK.items.length&&!DK.nk){m.innerHTML='<div class="pce"><div>'+esc(tr('Tidak ada hasil'))+'</div></div>';return}
+  m.innerHTML=(DK.nk?nkHtml(DK.nk):'')+'<div id="dkl"></div>';dkMore();$('#v-dk').scrollTop=0;
 }
 function dkMore(){const l=$('#dkl');if(!l||DK.shown>=DK.items.length)return;const e=Math.min(DK.shown+50,DK.items.length);let h='';for(let i=DK.shown;i<e;i++)h+=dkHtml(DK.items[i]);l.insertAdjacentHTML('beforeend',h);DK.shown=e}
 $('#v-dk').addEventListener('scroll',e=>{const v=e.target;if(v.scrollTop+v.clientHeight>v.scrollHeight-600)dkMore()});
@@ -2176,6 +2196,28 @@ function rwRender(){
 $('#rwBody').onclick=e=>{const c=e.target.closest('.rwe');if(c)c.classList.toggle('open')};
 $('#bRw').onclick=()=>{closePn();rwRender();$('#rw').classList.add('on')};
 for(const id of ['#an','#rw'])$(id).onclick=e=>{if(e.target.id===id.slice(1)||e.target.closest('.s2x'))$(id).classList.remove('on')};
+
+/* tombol salin SKU + pindah cepat Price Checker <-> Data Keep */
+function copyTxt(t){
+  try{if(window.Android&&Android.copyText){Android.copyText(t);return true}}catch(e){}
+  const fb=()=>{try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;left:-99px';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();return true}catch(e){return false}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(fb);return true}}catch(e){}
+  return fb();
+}
+function dkSkus(){
+  const out=[],seen=new Set(),add=x=>{x=String(x||'').trim();if(x&&!seen.has(x)){seen.add(x);out.push(x)}};
+  if(DK.nk)add(DK.nk[0]);
+  for(const it of DK.items)add(it.t===0?it.r[1]:it.s);
+  return out;
+}
+function pcSkus(){return pcSug&&pcSug.length?pcSug.map(r=>r[0]):(lastQ&&lastQ.r?[lastQ.r[0]]:[])}
+function cpyUi(btn,txt,list){btn.classList.toggle('on',list.length>0);if(list.length)txt.textContent=tr('Salin')+' '+list.length+' SKU'}
+function dkRender(){dkRender0();cpyUi($('#dkCopy'),$('#dkCopyT'),(KP.rows.length&&(DK.q.trim()||DK.tab>0))?dkSkus():[])}
+function pcRender(){pcRender0();cpyUi($('#pcCopy'),$('#pcCopyT'),PC.rows.length?pcSkus():[])}
+$('#dkCopy').onclick=()=>{const s=dkSkus();if(s.length&&copyTxt(s.join('\n')))toast(s.length+' SKU '+tr('disalin'))};
+$('#pcCopy').onclick=()=>{const s=pcSkus();if(s.length&&copyTxt(s.join('\n')))toast(s.length+' SKU '+tr('disalin'))};
+$('#pcSw').onclick=()=>{const v=$('#pcq').value.trim();show('dk');DK.tab=0;setSeg('#sgDk','0');DK.q=v;$('#dkq').value=v;dkRender()};
+$('#dkSw').onclick=()=>{const v=$('#dkq').value.trim();show('pc');if(v){$('#pcq').value=v;pcFind(v,true)}};
 /* ===== QTA (Shelf Record) tertanam dalam iframe, tampilan asli tidak diubah ===== */
 Object.assign(EN,{'Catat kode shelf dan scan barcode, kirim ke PC':'Record shelf codes and scan barcodes, send to PC'});
 const QTA={f:null};
