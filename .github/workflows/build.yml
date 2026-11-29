@@ -328,7 +328,8 @@ jobs:
                               web.evaluateJavascript("window.onSaved&&onSaved(true)", null);
                           });
                       } catch (Exception ex) {
-                          runOnUiThread(() -> web.evaluateJavascript("window.onSaved&&onSaved(false)", null));
+                          final String em = String.valueOf(ex.getMessage());
+                          runOnUiThread(() -> web.evaluateJavascript("window.onSaved&&onSaved(false," + JSONObject.quote(em) + ")", null));
                       }
                   }
               }
@@ -344,6 +345,18 @@ jobs:
                           o.setCaptureActivity(PortraitCaptureActivity.class);
                           scanner.launch(o);
                       });
+                  }
+
+                  @JavascriptInterface
+                  public String pasteText() {
+                      try {
+                          ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                          if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) {
+                              CharSequence c = cm.getPrimaryClip().getItemAt(0).coerceToText(MainActivity.this);
+                              return c == null ? "" : c.toString();
+                          }
+                      } catch (Exception e) { }
+                      return "";
                   }
 
                   @JavascriptInterface
