@@ -290,10 +290,10 @@ input[type=text],input[type=number]{padding:10px 12px;font-size:15px}
 .tg.nk{background:var(--bad);color:#fff}
 .dkm b{font-weight:800}
 #toast{bottom:calc(158px + env(safe-area-inset-bottom,0px))}
-:root{--bg:#f6f2e6;--card:#fff;--line:#e8dec0;--ol:#e8dec0;--tx:#17140c;--mute:#7f7456;--ac:#f6b900;--acx:#1b1303;--act:#8a5d00;--gr:#efe9d6;--bad:#d9434a;--ring:rgba(246,185,0,.30);--gold:#f6b900;--glow:0 8px 16px -8px rgba(120,80,0,.38);--gb:var(--line);--sh:0 1px 1px rgba(60,40,0,.04),0 14px 30px -16px rgba(60,40,0,.32);--shl:0 26px 40px -14px rgba(40,28,0,.5);color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#060606;--line:#2b2408;--ol:#ffc933;--tx:#f7f0da;--mute:#8d8264;--ac:#ffc933;--acx:#140e00;--act:#ffc933;--gr:#0c0c0c;--bad:#ff5c63;--ring:rgba(255,201,51,.28);--gold:#ffc933;--glow:0 0 0 0 transparent;--gb:var(--line);--sh:0 18px 32px -18px #000;--shl:0 26px 44px -14px #000;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#000;--card:#060606;--line:#2b2408;--ol:#ffc933;--tx:#f7f0da;--mute:#8d8264;--ac:#ffc933;--acx:#140e00;--act:#ffc933;--gr:#0c0c0c;--bad:#ff5c63;--ring:rgba(255,201,51,.28);--gold:#ffc933;--glow:0 0 0 0 transparent;--gb:var(--line);--sh:0 18px 32px -18px #000;--shl:0 26px 44px -14px #000;color-scheme:dark}
-:root[data-theme="light"]{--bg:#f6f2e6;--card:#fff;--line:#e8dec0;--ol:#e8dec0;--tx:#17140c;--mute:#7f7456;--ac:#f6b900;--acx:#1b1303;--act:#8a5d00;--gr:#efe9d6;--bad:#d9434a;--ring:rgba(246,185,0,.30);--gold:#f6b900;--glow:0 8px 16px -8px rgba(120,80,0,.38);--gb:var(--line);--sh:0 1px 1px rgba(60,40,0,.04),0 14px 30px -16px rgba(60,40,0,.32);--shl:0 26px 40px -14px rgba(40,28,0,.5);color-scheme:light}
+:root{--pick:#fff3c6;--bg:#f6f2e6;--card:#fff;--line:#e8dec0;--ol:#e8dec0;--tx:#17140c;--mute:#7f7456;--ac:#f6b900;--acx:#1b1303;--act:#8a5d00;--gr:#efe9d6;--bad:#d9434a;--ring:rgba(246,185,0,.30);--gold:#f6b900;--glow:0 8px 16px -8px rgba(120,80,0,.38);--gb:var(--line);--sh:0 1px 1px rgba(60,40,0,.04),0 14px 30px -16px rgba(60,40,0,.32);--shl:0 26px 40px -14px rgba(40,28,0,.5);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--pick:#1a1500;--bg:#000;--card:#060606;--line:#2b2408;--ol:#ffc933;--tx:#f7f0da;--mute:#8d8264;--ac:#ffc933;--acx:#140e00;--act:#ffc933;--gr:#0c0c0c;--bad:#ff5c63;--ring:rgba(255,201,51,.28);--gold:#ffc933;--glow:0 0 0 0 transparent;--gb:var(--line);--sh:0 18px 32px -18px #000;--shl:0 26px 44px -14px #000;color-scheme:dark}}
+:root[data-theme="dark"]{--pick:#1a1500;--bg:#000;--card:#060606;--line:#2b2408;--ol:#ffc933;--tx:#f7f0da;--mute:#8d8264;--ac:#ffc933;--acx:#140e00;--act:#ffc933;--gr:#0c0c0c;--bad:#ff5c63;--ring:rgba(255,201,51,.28);--gold:#ffc933;--glow:0 0 0 0 transparent;--gb:var(--line);--sh:0 18px 32px -18px #000;--shl:0 26px 44px -14px #000;color-scheme:dark}
+:root[data-theme="light"]{--pick:#fff3c6;--bg:#f6f2e6;--card:#fff;--line:#e8dec0;--ol:#e8dec0;--tx:#17140c;--mute:#7f7456;--ac:#f6b900;--acx:#1b1303;--act:#8a5d00;--gr:#efe9d6;--bad:#d9434a;--ring:rgba(246,185,0,.30);--gold:#f6b900;--glow:0 8px 16px -8px rgba(120,80,0,.38);--gb:var(--line);--sh:0 1px 1px rgba(60,40,0,.04),0 14px 30px -16px rgba(60,40,0,.32);--shl:0 26px 40px -14px rgba(40,28,0,.5);color-scheme:light}
 /* ===== WOW: tampilan baru ===== */
 body,#v-home{background:var(--bg)}
 
@@ -368,8 +368,7 @@ body,#v-home{background:var(--bg)}
 .hint{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:none;color:var(--mute)}
 .arow{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .arow.lift2{z-index:6;box-shadow:var(--shl);transition:none!important}
-.dki.picked{box-shadow:0 0 0 2px var(--ac);background:#fff3c6}
-:root[data-theme="dark"] .dki.picked{background:#1a1500}
+.dki.picked{box-shadow:0 0 0 2px var(--ac);background:var(--pick)}
 .dks{display:flex;gap:8px;margin-top:10px}
 .dks span{position:relative;flex:1;background:var(--gr);border-radius:10px;padding:6px 9px;display:flex;flex-direction:column;min-width:0}
 .dks small{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
@@ -377,6 +376,32 @@ body,#v-home{background:var(--bg)}
 .dks .low{background:transparent;border:1px solid var(--bad)}
 .dks .low b{color:var(--bad)}
 .dks .wn{position:absolute;right:7px;top:7px;width:17px;height:17px;color:var(--bad)}
+
+.kc.bad{background:var(--bad);color:#fff}
+.anote{font-size:12px;color:var(--mute);font-weight:600;line-height:1.4;margin:0 0 10px}
+
+.cpyw{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;gap:8px;opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.cpyw.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.cb{display:flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:0;font-weight:800;font-size:14px;background:var(--gold);color:var(--acx);box-shadow:var(--glow);white-space:nowrap}
+.cb.xl{background:#1fb870;color:#fff}
+.cb svg{width:18px;height:18px}
+/* SKU dan alamat lebih besar */
+.pxs{font-size:17px;padding:4px 12px;margin-top:10px}
+.pxi.one .pxs{font-size:22px;padding:5px 14px}
+.pxg{grid-template-columns:1.7fr .7fr 1fr}
+.pxg>div:first-child b{font-size:24px;line-height:1.15}
+.pxi.one .pxg>div:first-child b{font-size:32px}
+.dkt b{font-size:24px;font-weight:900;line-height:1.1}
+.dkm{font-size:17px;font-weight:800}
+.dkm b{font-size:19px}
+.kc{font-size:15px;padding:2px 10px}
+
+/* tema warna biru adem */
+.seg[data-v="blue"] i{transform:translateX(100%)}
+.seg button{display:flex;align-items:center;justify-content:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+:root[data-accent="blue"][data-theme="light"]{--bg:#eef4fb;--card:#fff;--line:#d6e3f3;--ol:#d6e3f3;--tx:#0f1d33;--mute:#5d7391;--ac:#2f7de1;--acx:#fff;--act:#1f5fb8;--gr:#e3edf9;--ring:rgba(47,125,225,.28);--gold:#2f7de1;--glow:0 8px 16px -8px rgba(47,125,225,.5);--sh:0 1px 1px rgba(15,40,80,.04),0 14px 30px -16px rgba(15,40,80,.30);--shl:0 26px 40px -14px rgba(10,30,60,.5);--pick:#dbe9fb}
+:root[data-accent="blue"][data-theme="dark"]{--bg:#000;--card:#05080e;--line:#15233a;--ol:#3b8cff;--tx:#e8f1ff;--mute:#7f93b0;--ac:#4c9aff;--acx:#001230;--act:#6bb0ff;--gr:#0b121c;--ring:rgba(76,154,255,.3);--gold:#4c9aff;--glow:0 0 0 0 transparent;--sh:0 18px 32px -18px #000;--shl:0 26px 44px -14px #000;--pick:#0a1a30}
 </style>
 </head>
 <body>
@@ -427,7 +452,7 @@ body,#v-home{background:var(--bg)}
   <div class="stk"><div class="top"><button class="ib bk" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl"><b>Data Keep</b><small id="dkSub"></small></div><button class="swp" id="dkSw"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><path d="M8 9v6M12 9v6M16 9v6"/></svg><span data-t>Harga</span></button><button class="ib mb" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div>
   <div class="tabs"><div class="seg seg3" id="sgDk" data-v="0"><i></i><button data-v="0"></button><button data-v="1"></button><button data-v="2"></button></div></div></div>
   <div class="wrap" id="dkMain"></div>
-  <button class="cpy" id="dkCopy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span id="dkCopyT"></span></button>
+  <div class="cpyw" id="dkCopyW"><button class="cb" id="dkCopy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg><span id="dkCopyT"></span></button><button class="cb xl" id="dkXl"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 9v12"/></svg><span>Excel</span></button></div>
   <div class="pcbar"><button class="dkup" id="dkUp" aria-label="Update"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14-4.9M4 4v4h4M4 13a8 8 0 0014 4.9M20 20v-4h-4"/></svg></button><input type="text" id="dkq" autocomplete="off" enterkeyhint="search" data-tp="Cari keep / SKU" placeholder="Cari keep / SKU"><button class="pcscan" id="dkScan" aria-label="Scan"><svg class="i" viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg></button></div>
 </div>
 
@@ -447,6 +472,8 @@ body,#v-home{background:var(--bg)}
     <div class="seg st" id="sgL" data-v="id" style="--i:2"><i></i><button data-v="id">Indonesia</button><button data-v="en">English</button></div>
     <div class="pl st" style="--i:3" data-t>Tema</div>
     <div class="seg st" id="sgT" data-v="light" style="--i:4"><i></i><button data-v="light" data-t>Terang</button><button data-v="dark" data-t>Gelap</button></div>
+    <div class="pl st" style="--i:5" data-t>Warna</div>
+    <div class="seg st" id="sgA" data-v="yellow" style="--i:6"><i></i><button data-v="yellow"><span class="dot" style="background:#f6b900"></span><span data-t>Kuning</span></button><button data-v="blue"><span class="dot" style="background:#2f7de1"></span><span data-t>Biru</span></button></div>
     <div class="pl st" style="--i:5" data-t>Data</div>
     <button class="prow st" id="bT" style="--i:6"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></span><span><b data-t>Upload Tarikan Data</b><small id="tSt"></small></span></button>
     <button class="prow st" id="bK" style="--i:7;margin-top:8px"><span class="tile"><svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></span><span><b data-t>Upload link data keep</b><small id="kStP"></small></span></button>
@@ -1946,8 +1973,8 @@ const EN={'Kumpulan aplikasi':'App collection','Aplikasi lainnya segera hadir':'
 'Contoh tampilan (A4, 9 POP per lembar)':'Preview (A4, 9 POPs per sheet)','Daftar (ketuk SKU untuk lihat QR)':'List (tap an SKU to see its QR)','Tambah POP':'Add POP','Edit POP':'Edit POP','Harga (opsional)':'Price (optional)','Harga lama (tampil di atas, dicoret)':'Old price (shown on top, crossed out)','Simpan':'Save','Perbarui':'Update','Bagikan Excel':'Share Excel','Bagikan':'Share','Hapus semua':'Delete all','Tutup':'Close','Batal':'Cancel','Arahkan kamera ke barcode SKU':'Point the camera at the SKU barcode',
 'Isi harga':'Enter price','lama':'old','Belum ada data':'No data yet','Isi SKU dulu':'Enter the SKU first','Tersimpan':'Saved','Terhapus':'Deleted','Semua terhapus':'All deleted','Tekan lagi untuk menghapus':'Tap again to delete','Isi harga dulu':'Enter the price first','Harga tersimpan':'Price saved','Gagal membuat QR':'Could not create QR','Barcode tidak terbaca, coba lagi lebih dekat':'Barcode not read, try again closer','Gagal membaca foto':'Could not read photo','Pustaka Excel belum termuat, cek koneksi':'Excel library not loaded, check connection','Penyimpanan file tidak tersedia di sini':'File saving is not available here','Tersimpan di Download, pilih aplikasi untuk berbagi':'Saved to Downloads, pick an app to share','Gagal membagikan':'Could not share','Dibagikan':'Shared','File Excel tersimpan':'Excel file saved','File Excel siap':'Excel file ready','Penyimpanan dibatalkan':'Saving cancelled','Nama file tidak valid':'Invalid file name'};
 const PRE=[['SKU terbaca: ','SKU read: '],['Tersimpan di folder Download: ','Saved in Downloads: '],['Gagal menyimpan: ','Could not save: ']];
-let lang='id',THEME=null;
-try{lang=localStorage.getItem('mrdiy-lang')||'id';THEME=localStorage.getItem('mrdiy-theme')}catch(e){}
+let lang='id',THEME=null,ACC='yellow';
+try{lang=localStorage.getItem('mrdiy-lang')||'id';THEME=localStorage.getItem('mrdiy-theme');ACC=localStorage.getItem('mrdiy-accent')||'yellow'}catch(e){}
 function tr(s){if(lang!=='en')return s;if(EN[s])return EN[s];for(const[p,q]of PRE)if(s.startsWith(p))return q+s.slice(p.length);return s}
 const root=document.documentElement;
 if(!THEME)THEME=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
@@ -1966,8 +1993,9 @@ function applyLang(){
   $('#mode').textContent=tr(editId?'Edit POP':'Tambah POP');$('#save').textContent=tr(editId?'Perbarui':'Simpan');
   setSeg('#sgL',lang);render();pcUi();kUi();dkUi();qRender(true);
 }
-function applyTheme(){root.dataset.theme=THEME;setSeg('#sgT',THEME);if(typeof sbHome==='function'&&cur!=='qta')sbHome()}
+function applyTheme(){root.dataset.theme=THEME;root.dataset.accent=ACC;setSeg('#sgT',THEME);setSeg('#sgA',ACC);if(typeof sbHome==='function'&&cur!=='qta')sbHome()}
 $('#sgL').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.v;try{localStorage.setItem('mrdiy-lang',lang)}catch(x){}applyLang()};
+$('#sgA').onclick=e=>{const b=e.target.closest('button');if(!b)return;ACC=b.dataset.v;try{localStorage.setItem('mrdiy-accent',ACC)}catch(x){}applyTheme()};
 $('#sgT').onclick=e=>{const b=e.target.closest('button');if(!b)return;THEME=b.dataset.v;try{localStorage.setItem('mrdiy-theme',THEME)}catch(x){}applyTheme()};
 const pn=$('#pn');let cur='home';
 const openPn=()=>pn.classList.add('on'),closePn=()=>pn.classList.remove('on');
@@ -2123,7 +2151,7 @@ $('#kgo').onclick=()=>{
 };
 (async()=>{try{const d=await idb.get('tarikan');if(d){buildPC(d.rows);PC.t=d.t}const k=await idb.get('keep');if(k)KP=k;const h=await idb.get('khist');if(h)HS=h}catch(e){}buildKX();pcUi();kUi();dkUi()})();
 /* ===== Data Keep ===== */
-Object.assign(EN,{'Terpajang':'On display','Pilih semua':'Select all','Batal pilih semua':'Deselect all','Keep':'Keep','Salin':'Copy','disalin':'copied','Tidak ada di keep':'Not in keep','Data keep dari link spreadsheet, double box dan box urut':'Keep data from spreadsheet link, double box and sequential box','Semua':'All','Double box':'Double box','Box urut':'Sequential box','Anomali':'Anomalies','Riwayat Perubahan':'Change History','Cari keep / SKU':'Search keep / SKU','Belum ada data. Tekan tombol hijau untuk unduh':'No data yet. Tap the green button to download','Belum ada data. Atur Upload link data keep di panel samping':'No data yet. Set the keep data link in the side panel','Tidak ada hasil':'No results','Atur link data keep di panel samping':'Set the keep data link in the side panel','Simpan link':'Save link','Salah submit':'Wrong submit','Beda kode':'Different code','Belum hapus':'Not removed','Belum greentag':'No greentag yet','Upload Tarikan Data dulu':'Upload Pulled Data first','Tidak ada anomali':'No anomalies','Belum ada riwayat':'No history yet','Ditambah':'Added','Dikurangi':'Removed','Qty berubah':'Qty changed','anomali':'anomalies','Harga':'Price'});
+Object.assign(EN,{'Warna':'Color','Kuning':'Yellow','Biru':'Blue','SKU mengandung huruf':'SKU contains letters','Format nomor box salah':'Wrong box number format','Format nomor box: 1 huruf + 3 angka + 1 huruf (opsional), contoh C002, B021A':'Box number format: 1 letter + 3 digits + 1 optional letter, e.g. C002, B021A','Terpajang':'On display','Pilih semua':'Select all','Batal pilih semua':'Deselect all','Keep':'Keep','Salin':'Copy','disalin':'copied','Tidak ada di keep':'Not in keep','Data keep dari link spreadsheet, double box dan box urut':'Keep data from spreadsheet link, double box and sequential box','Semua':'All','Double box':'Double box','Box urut':'Sequential box','Anomali':'Anomalies','Riwayat Perubahan':'Change History','Cari keep / SKU':'Search keep / SKU','Belum ada data. Tekan tombol hijau untuk unduh':'No data yet. Tap the green button to download','Belum ada data. Atur Upload link data keep di panel samping':'No data yet. Set the keep data link in the side panel','Tidak ada hasil':'No results','Atur link data keep di panel samping':'Set the keep data link in the side panel','Simpan link':'Save link','Salah submit':'Wrong submit','Beda kode':'Different code','Belum hapus':'Not removed','Belum greentag':'No greentag yet','Upload Tarikan Data dulu':'Upload Pulled Data first','Tidak ada anomali':'No anomalies','Belum ada riwayat':'No history yet','Ditambah':'Added','Dikurangi':'Removed','Qty berubah':'Qty changed','anomali':'anomalies','Harga':'Price'});
 let HS=[],DK={tab:0,q:'',items:[],shown:0,sel:new Set()},KX=null,dkT=null;
 const baseOf=k=>String(k).trim().toUpperCase().replace(/(\d)[A-Z]+$/,'$1');
 const cmpN=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
@@ -2155,7 +2183,7 @@ const itKey=it=>it.t===0?'r\t'+it.r[0]+'\t'+it.r[1]:'s\t'+it.s;
 function linesOfKey(k){
   const t=k.slice(0,1),v=k.slice(2);
   if(t==='r')return [v];
-  if(t==='n')return [v];
+  if(t==='n')return ['-\t'+v];
   const rs=(KX.bySku.get(v)||[]).slice().sort((a,b)=>cmpN(a[0],b[0]));
   return rs.map(r=>r[0]+'\t'+r[1]);
 }
@@ -2253,12 +2281,14 @@ async function keepUpdate(){
 }
 $('#dkUp').onclick=keepUpdate;
 /* anomali */
+const boxOk=k=>/^[A-Z]\d{3}[A-Z]?$/.test(String(k).trim().toUpperCase());
 function anomalies(){
   const list=[[],[],[],[]],hasPC=PC.rows.length>0,pm=new Map();
   if(hasPC)for(const r of PC.rows)pm.set(String(r[0]).trim(),r);
   for(const [sku,rs] of KX.bySku){
+    const badBox=rs.filter(r=>!boxOk(r[0])),badSku=/[A-Za-z]/.test(sku);
+    if(badBox.length||badSku){list[0].push({sku,rs,badSku,bad:new Set(badBox.map(r=>r[0]))});continue}
     if(KX.uset.has(sku))continue;
-    if(/[A-Za-z]/.test(sku)){list[0].push({sku,rs});continue}
     if(!hasPC)continue;
     const p=pm.get(sku);
     if(!p){list[3].push({sku,rs});continue}
@@ -2272,14 +2302,14 @@ function anomalies(){
 }
 function anCard(x,t){
   if(t===2){const r=x.p;return '<div class="dki"><div class="dkt"><b>'+esc(x.sku)+'</b></div>'+(r[7]?'<div class="dkn">'+esc(r[7])+'</div>':'')+'<div class="dkm"><span class="kc">'+esc(r[5])+'</span><span>QTY '+fmtN(r[3])+'</span><span>'+esc(r[1]||'-')+'</span></div></div>'}
-  return '<div class="dki"><div class="dkt"><b>'+esc(x.sku)+'</b></div>'+(x.rs[0][2]?'<div class="dkn">'+esc(x.rs[0][2])+'</div>':'')+x.rs.map(r=>'<div class="dkm"><span class="kc">'+esc(r[0])+'</span><span>QTY '+fmtN(r[3])+'</span><span>'+esc(r[4]||'-')+'</span></div>').join('')+(t===1?'<div class="dkm"><span>Cek SKU:</span><span class="kc">'+esc(x.pk||'-')+'</span></div>':'')+'</div>';
+  return '<div class="dki"><div class="dkt"><b>'+esc(x.sku)+'</b></div>'+(x.rs[0][2]?'<div class="dkn">'+esc(x.rs[0][2])+'</div>':'')+(t===0?'<div class="dkm">'+(x.badSku?'<span class="tg nk">'+esc(tr('SKU mengandung huruf'))+'</span>':'')+(x.bad&&x.bad.size?'<span class="tg nk">'+esc(tr('Format nomor box salah'))+'</span>':'')+'</div>':'')+x.rs.map(r=>'<div class="dkm"><span class="kc'+(x.bad&&x.bad.has(r[0])?' bad':'')+'">'+esc(r[0])+'</span><span>QTY '+fmtN(r[3])+'</span><span>'+esc(r[4]||'-')+'</span></div>').join('')+(t===1?'<div class="dkm"><span>Cek SKU:</span><span class="kc">'+esc(x.pk||'-')+'</span></div>':'')+'</div>';
 }
 function anRender(){
   const a=anomalies(),t=+$('#sgAn').dataset.v||0,b=$('#anBody');
   ['Salah submit','Beda kode','Belum hapus','Belum greentag'].forEach((s,i)=>{$('#sgAn').children[i+1].innerHTML=esc(tr(s))+'<span class="cn">'+a.list[i].length+'</span>'});
   if(t>0&&!a.hasPC){b.innerHTML='<div class="pce"><div>'+esc(tr('Upload Tarikan Data dulu'))+'</div></div>';return}
   const l=a.list[t];
-  b.innerHTML=l.length?l.slice(0,300).map(x=>anCard(x,t)).join(''):'<div class="pce"><div>'+esc(tr('Tidak ada anomali'))+'</div></div>';
+  b.innerHTML=(t===0?'<div class="anote">'+esc(tr('Format nomor box: 1 huruf + 3 angka + 1 huruf (opsional), contoh C002, B021A'))+'</div>':'')+(l.length?l.slice(0,300).map(x=>anCard(x,t)).join(''):'<div class="pce"><div>'+esc(tr('Tidak ada anomali'))+'</div></div>');
 }
 $('#sgAn').onclick=e=>{const b=e.target.closest('button');if(!b)return;setSeg('#sgAn',b.dataset.v);anRender()};
 $('#bAn').onclick=()=>{closePn();setSeg('#sgAn',$('#sgAn').dataset.v||'0');anRender();$('#an').classList.add('on')};
@@ -2308,7 +2338,7 @@ function copyTxt(t){
 function dkAllKeys(){const ks=DK.items.map(itKey);if(DK.nk)ks.unshift('n\t'+String(DK.nk[0]).trim());return ks}
 function dkSync(){
   document.querySelectorAll('#dkMain .sel').forEach(b=>{const on=DK.sel.has(b.dataset.k);b.classList.toggle('on',on);b.parentNode.classList.toggle('picked',on)});
-  const n=DK.sel.size,c=$('#dkCopy');c.classList.toggle('on',n>0);if(n){let t=0;DK.sel.forEach(k=>t+=linesOfKey(k).length);$('#dkCopyT').textContent=tr('Salin')+' '+t+' SKU'}
+  const n=DK.sel.size,c=$('#dkCopyW');c.classList.toggle('on',n>0);if(n){let t=0;DK.sel.forEach(k=>t+=linesOfKey(k).length);$('#dkCopyT').textContent=tr('Salin')+' '+t+' SKU'}
   const a=$('#dkAll');if(a){const ks=dkAllKeys();a.textContent=ks.length&&ks.every(k=>DK.sel.has(k))?tr('Batal pilih semua'):tr('Pilih semua')+' ('+ks.length+')'}
 }
 function dkRender(){dkRender0();dkSync()}
@@ -2325,6 +2355,33 @@ $('#dkCopy').onclick=()=>{
 };
 $('#pcSw').onclick=()=>{const v=$('#pcq').value.trim();show('dk');DK.tab=0;setSeg('#sgDk','0');DK.q=v;$('#dkq').value=v;dkRender()};
 $('#dkSw').onclick=()=>{const v=$('#dkq').value.trim();show('pc');if(v){$('#pcq').value=v;pcFind(v,true)}};
+
+/* simpan pilihan sebagai file Excel: kolom A = nomor keep, kolom B = SKU */
+async function dkExcel(){
+  const rows=[],seen=new Set();
+  DK.sel.forEach(k=>linesOfKey(k).forEach(l=>{if(!seen.has(l)){seen.add(l);rows.push(l.split('\t'))}}));
+  if(!rows.length)return;
+  if(!window.ExcelJS){toast('Pustaka Excel belum termuat, cek koneksi');return}
+  try{
+    const wb=new ExcelJS.Workbook();wb.creator='MASTER DIY';
+    const ws=wb.addWorksheet('Data Keep');
+    ws.columns=[{width:14},{width:22}];
+    rows.forEach((r,i)=>{const row=ws.getRow(i+1);row.getCell(1).value=r[0];const c=row.getCell(2);c.value=String(r[1]||'');c.numFmt='@'});
+    const name='Data-Keep-'+dstr(new Date()).replace(/\//g,'-');
+    const buf=await wb.xlsx.writeBuffer();
+    if(window.Android&&Android.save){
+      const u8=new Uint8Array(buf);let bin='';
+      for(let i=0;i<u8.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));
+      const b64=btoa(bin),sh=!!Android.saveShare;
+      const r=sh?Android.saveShare(name+'.xlsx',b64):Android.save(name+'.xlsx',b64);
+      toast(r==='ok'?(sh?'Tersimpan di Download, pilih aplikasi untuk berbagi':'Tersimpan di folder Download: '+name+'.xlsx'):r==='ok-saja'?'Tersimpan di folder Download: '+name+'.xlsx':'Gagal menyimpan: '+r);
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name+'.xlsx';a.click();
+    }
+    DK.sel.clear();dkSync();
+  }catch(e){toast('Gagal menyimpan: '+(e&&e.message||'-'))}
+}
+$('#dkXl').onclick=dkExcel;
 /* ===== QTA (Shelf Record) tertanam dalam iframe, tampilan asli tidak diubah ===== */
 Object.assign(EN,{'Catat kode shelf dan scan barcode, kirim ke PC':'Record shelf codes and scan barcodes, send to PC'});
 const QTA={f:null};
@@ -2344,7 +2401,7 @@ window.qtaExit=()=>show('home');
 window.onVol=d=>{const w=qtaWin();if(w&&w.onVol)w.onVol(d)};
 window.onSaved=(ok,msg)=>{if(cur==='qr'){toast(ok?'Tersimpan di Download, pilih aplikasi untuk berbagi':'Gagal menyimpan: '+(msg||'-'));return}const w=qtaWin();if(w&&w.onSaved)w.onSaved(ok)};
 
-function sbHome(){const d=root.dataset.theme==='dark';nat('statusBar',d?'#000000':'#f8f5ec',!d)}
+function sbHome(){const d=root.dataset.theme==='dark';nat('statusBar',getComputedStyle(root).getPropertyValue('--bg').trim()||(d?'#000000':'#f8f5ec'),!d)}
 /* ===== Text To QR ===== */
 Object.assign(EN,{'Salin semua data':'Copy all data','Impor dari clipboard':'Import from clipboard','File .txt ke folder Download':'.txt file to Downloads','Pilih file .txt cadangan':'Pick a .txt backup file','Data disalin ke clipboard':'Data copied to clipboard','Tempel data yang sudah disalin':'Paste copied data','Ubah kalimat jadi kode QR, banyak catatan, folder, dan privasi':'Turn text into QR codes, many notes, folders and privacy','Catatan baru':'New note','Edit catatan':'Edit note','Judul':'Title','Judul catatan':'Note title','Isi teks':'Text','Tulis kalimat yang ingin dijadikan QR':'Write the text to turn into a QR','Privasi (pakai password)':'Private (password)','Password':'Password','Password baru (kosongkan = tetap)':'New password (empty = keep)','Belum ada catatan. Tekan tombol + untuk menambah':'No notes yet. Tap + to add one','Ganti nama':'Rename','Bubarkan folder':'Ungroup folder','Hapus folder':'Delete folder','Hapus':'Delete','Keluarkan dari folder':'Move out of folder','Nama folder':'Folder name','Buat':'Create','Buka':'Unlock','Terkunci':'Locked','Masukkan password':'Enter password','Password salah':'Wrong password','Isi teks dulu':'Enter the text first','Isi password dulu':'Enter a password first','Hapus catatan ini?':'Delete this note?','Hapus folder beserta isinya?':'Delete the folder and its contents?','catatan':'notes','Ketuk untuk membuka':'Tap to unlock','Impor data':'Import data','Ekspor data':'Export data','Data diimpor':'Data imported','File tidak valid':'Invalid file','Teks terlalu panjang untuk QR':'Text too long for QR','Gagal menyimpan':'Could not save','Text To QR':'Text To QR'});
 const QR={list:[],cur:null,unl:new Set()};
