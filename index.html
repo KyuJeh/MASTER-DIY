@@ -410,6 +410,34 @@ body,#v-home{background:var(--bg)}
 .dkinfo{align-items:center;gap:10px;width:calc(100% - 28px);max-width:592px;margin:0 auto 8px;padding:8px 12px;border-radius:12px;border:1px solid var(--ol);background:var(--card);color:var(--tx);font-weight:800;font-size:13px;text-align:left}
 .dkinfo-s{margin-left:auto;color:var(--mute);font-weight:700;font-size:12px}
 .knc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+
+/* Money Counter */
+.mcc{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 8px;scrollbar-width:none;max-width:620px;margin:0 auto}
+.mcc::-webkit-scrollbar{display:none}
+.mcc .chip{flex:none;white-space:nowrap}
+.mcc .chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+#mcList{max-width:620px;margin:0 auto;padding:2px 14px 104px}
+.mcr{display:grid;grid-template-columns:minmax(74px,1.15fr) 44px 52px 44px minmax(66px,1.1fr);align-items:center;gap:6px;padding:4px 10px;margin-bottom:5px;border-radius:14px;background:var(--card);border:1px solid var(--ol);transition:border-color .2s}
+.mcr.on{border-color:var(--ac)}
+.mcd{font-weight:800;font-size:15px;white-space:nowrap}
+.mcb{width:44px;height:38px;border-radius:12px;border:1px solid var(--ol);background:var(--bg);color:var(--tx);font-size:24px;font-weight:700;display:grid;place-items:center;padding:0;touch-action:manipulation}
+.mcb.p{background:var(--ac);color:var(--acx);border-color:transparent}
+.mcb:disabled{opacity:.35}
+.mcn{width:52px;height:38px;text-align:center;border:0;background:transparent;color:var(--tx);font:inherit;font-weight:900;font-size:19px;outline:none;padding:0}
+.mcs{text-align:right;font-weight:700;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mcr.on .mcs{color:var(--tx)}
+.mcbar{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ol)}
+.mcbar small{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.mcbar b{display:block;font-size:27px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.mcbar b.bump{animation:bump .25s ease}
+@keyframes bump{50%{transform:scale(1.05)}}
+.mcbar span{font-size:12px;font-weight:700;color:var(--mute)}
+.mcrst{width:50px;height:50px;border-radius:16px;border:1px solid var(--ol);background:var(--card);color:var(--bad);display:grid;place-items:center;flex:none}
+.mcrst svg{width:22px;height:22px}
+
+#v-mc .tabs{margin:0 auto 6px}#v-mc .seg button{padding:6px 4px}
+
+.seg[data-v="small"] i{transform:translateX(100%)}
 </style>
 </head>
 <body>
@@ -465,6 +493,14 @@ body,#v-home{background:var(--bg)}
 </div>
 
 <div class="view" id="v-qta"><iframe id="qf" allow="camera *" title="QTA"></iframe></div>
+
+<div class="view" id="v-mc">
+  <div class="stk"><div class="top"><button class="ib bk" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl"><b>Money Counter</b><small id="mcSub"></small></div><button class="ib mb" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div>
+  <div class="mcc" id="mcChips"></div>
+  <div class="tabs"><div class="seg" id="sgMo" data-v="big"><i></i><button data-v="big"></button><button data-v="small"></button></div></div></div>
+  <div id="mcList"></div>
+  <div class="mcbar"><div><small>Total</small><b id="mcT">0</b><span id="mcC"></span></div><button class="mcrst" id="mcRst" aria-label="Reset"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div>
+</div>
 
 <div class="view" id="v-qr">
   <div class="top"><button class="ib bk" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl"><b>Text To QR</b><small id="qSub"></small></div><button class="ib mb" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div>
@@ -1990,7 +2026,7 @@ try{lang=localStorage.getItem('mrdiy-lang')||'id';THEME=localStorage.getItem('mr
 function tr(s){if(lang!=='en')return s;if(EN[s])return EN[s];for(const[p,q]of PRE)if(s.startsWith(p))return q+s.slice(p.length);return s}
 const root=document.documentElement;
 if(!THEME)THEME=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
-const APPS=[{id:'pop',name:'POP Rumah',desc:'Cetak POP harga A4, ekspor ke Excel',ico:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/>'},{id:'pc',name:'Price Checker',desc:'Cek harga, alamat, dan stok SKU dari tarikan data',ico:'<path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><path d="M8 9v6M12 9v6M16 9v6"/>'},{id:'dk',name:'Data Keep',desc:'Data keep dari link spreadsheet, double box dan box urut',ico:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'},{id:'qta',name:'QTA',desc:'Catat kode shelf dan scan barcode, kirim ke PC',ico:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M8 3v18"/>'},{id:'qr',name:'Text To QR',desc:'Ubah kalimat jadi kode QR, banyak catatan, folder, dan privasi',ico:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4"/>'}];
+const APPS=[{id:'pop',name:'POP Rumah',desc:'Cetak POP harga A4, ekspor ke Excel',ico:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.3"/>'},{id:'pc',name:'Price Checker',desc:'Cek harga, alamat, dan stok SKU dari tarikan data',ico:'<path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2"/><path d="M8 9v6M12 9v6M16 9v6"/>'},{id:'dk',name:'Data Keep',desc:'Data keep dari link spreadsheet, double box dan box urut',ico:'<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'},{id:'qta',name:'QTA',desc:'Catat kode shelf dan scan barcode, kirim ke PC',ico:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M8 3v18"/>'},{id:'qr',name:'Text To QR',desc:'Ubah kalimat jadi kode QR, banyak catatan, folder, dan privasi',ico:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h3M21 17v4"/>'},{id:'mc',name:'Money Counter',desc:'Hitung uang tunai per pecahan, banyak mata uang',ico:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10v.01M18 14v.01"/>'}];
 try{const _o=JSON.parse(localStorage.getItem('mrdiy-order')||'[]');APPS.sort((a,b)=>{const x=_o.indexOf(a.id),y=_o.indexOf(b.id);return (x<0?99:x)-(y<0?99:y)})}catch(e){}
 const CH='<svg class="i ch" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 function tile(a){return '<span class="tile"><svg class="i" viewBox="0 0 24 24">'+a.ico+'</svg></span>'}
@@ -2003,7 +2039,7 @@ function applyLang(){
   document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=tr(e.dataset.tp));
   document.querySelectorAll('[data-d]').forEach(e=>e.textContent=tr(APPS[e.dataset.d].desc));
   $('#mode').textContent=tr(editId?'Edit POP':'Tambah POP');$('#save').textContent=tr(editId?'Perbarui':'Simpan');
-  setSeg('#sgL',lang);render();pcUi();kUi();dkUi();qRender(true);
+  setSeg('#sgL',lang);render();pcUi();kUi();dkUi();qRender(true);mcRender();
 }
 function applyTheme(){root.dataset.theme=THEME;root.dataset.accent=ACC;setSeg('#sgT',THEME);setSeg('#sgA',ACC);if(typeof sbHome==='function'&&cur!=='qta')sbHome()}
 $('#sgL').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.v;try{localStorage.setItem('mrdiy-lang',lang)}catch(x){}applyLang()};
@@ -2163,7 +2199,7 @@ $('#kgo').onclick=()=>{
 };
 (async()=>{try{const d=await idb.get('tarikan');if(d){buildPC(d.rows);PC.t=d.t}const k=await idb.get('keep');if(k)KP=k;const h=await idb.get('khist');if(h)HS=h}catch(e){}buildKX();pcUi();kUi();dkUi()})();
 /* ===== Data Keep ===== */
-Object.assign(EN,{'Area rendah':'Low display','Kosong terendah':'Lowest empty','Berikutnya':'Next','Tertinggi':'Highest','Semua kosong':'All empty','Tidak ada yang kosong':'None empty','Warna':'Color','Kuning':'Yellow','Biru':'Blue','SKU mengandung huruf':'SKU contains letters','Format nomor box salah':'Wrong box number format','Format nomor box: 1 huruf + 3 angka + 1 huruf (opsional), contoh C002, B021A':'Box number format: 1 letter + 3 digits + 1 optional letter, e.g. C002, B021A','Terpajang':'On display','Pilih semua':'Select all','Batal pilih semua':'Deselect all','Keep':'Keep','Salin':'Copy','disalin':'copied','Tidak ada di keep':'Not in keep','Data keep dari link spreadsheet, double box dan box urut':'Keep data from spreadsheet link, double box and sequential box','Semua':'All','Double box':'Double box','Box urut':'Sequential box','Anomali':'Anomalies','Riwayat Perubahan':'Change History','Cari keep / SKU':'Search keep / SKU','Belum ada data. Tekan tombol hijau untuk unduh':'No data yet. Tap the green button to download','Belum ada data. Atur Upload link data keep di panel samping':'No data yet. Set the keep data link in the side panel','Tidak ada hasil':'No results','Atur link data keep di panel samping':'Set the keep data link in the side panel','Simpan link':'Save link','Salah submit':'Wrong submit','Beda kode':'Different code','Belum hapus':'Not removed','Belum greentag':'No greentag yet','Upload Tarikan Data dulu':'Upload Pulled Data first','Tidak ada anomali':'No anomalies','Belum ada riwayat':'No history yet','Ditambah':'Added','Dikurangi':'Removed','Qty berubah':'Qty changed','anomali':'anomalies','Harga':'Price'});
+Object.assign(EN,{'Tidak ada di tarikan data':'Not in pulled data','Belum ada nomor keep di tarikan':'No keep number in pulled data','Area rendah':'Low display','Kosong terendah':'Lowest empty','Berikutnya':'Next','Tertinggi':'Highest','Semua kosong':'All empty','Tidak ada yang kosong':'None empty','Warna':'Color','Kuning':'Yellow','Biru':'Blue','SKU mengandung huruf':'SKU contains letters','Format nomor box salah':'Wrong box number format','Format nomor box: 1 huruf + 3 angka + 1 huruf (opsional), contoh C002, B021A':'Box number format: 1 letter + 3 digits + 1 optional letter, e.g. C002, B021A','Terpajang':'On display','Pilih semua':'Select all','Batal pilih semua':'Deselect all','Keep':'Keep','Salin':'Copy','disalin':'copied','Tidak ada di keep':'Not in keep','Data keep dari link spreadsheet, double box dan box urut':'Keep data from spreadsheet link, double box and sequential box','Semua':'All','Double box':'Double box','Box urut':'Sequential box','Anomali':'Anomalies','Riwayat Perubahan':'Change History','Cari keep / SKU':'Search keep / SKU','Belum ada data. Tekan tombol hijau untuk unduh':'No data yet. Tap the green button to download','Belum ada data. Atur Upload link data keep di panel samping':'No data yet. Set the keep data link in the side panel','Tidak ada hasil':'No results','Atur link data keep di panel samping':'Set the keep data link in the side panel','Simpan link':'Save link','Salah submit':'Wrong submit','Beda kode':'Different code','Belum hapus':'Not removed','Belum greentag':'No greentag yet','Upload Tarikan Data dulu':'Upload Pulled Data first','Tidak ada anomali':'No anomalies','Belum ada riwayat':'No history yet','Ditambah':'Added','Dikurangi':'Removed','Qty berubah':'Qty changed','anomali':'anomalies','Harga':'Price'});
 let HS=[],DK={tab:0,q:'',items:[],shown:0,sel:new Set()},KX=null,dkT=null;
 const baseOf=k=>String(k).trim().toUpperCase().replace(/(\d)[A-Z]+$/,'$1');
 const cmpN=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
@@ -2315,9 +2351,9 @@ function anomalies(){
     if(KX.uset.has(sku))continue;
     if(!hasPC)continue;
     const p=pm.get(sku);
-    if(!p){list[3].push({sku,rs});continue}
+    if(!p){list[3].push({sku,rs,why:'none'});continue}
     const pk=String(p[5]||'').trim().toUpperCase();
-    if(!pk)continue;
+    if(!pk){list[3].push({sku,rs,why:'nokeep'});continue}
     const pl=pk.split(/[\s,;\/]+/).filter(Boolean),dk=rs.map(r=>r[0].trim().toUpperCase());
     if(!dk.some(k=>pl.includes(k)))list[1].push({sku,rs,pk:p[5]});
   }
@@ -2326,7 +2362,7 @@ function anomalies(){
 }
 function anCard(x,t){
   if(t===2){const r=x.p;return '<div class="dki"><div class="dkt"><b>'+esc(x.sku)+'</b></div>'+(r[7]?'<div class="dkn">'+esc(r[7])+'</div>':'')+'<div class="dkm"><span class="kc">'+esc(r[5])+'</span><span>QTY '+fmtN(r[3])+'</span><span>'+esc(r[1]||'-')+'</span></div></div>'}
-  return '<div class="dki"><div class="dkt"><b>'+esc(x.sku)+'</b></div>'+(x.rs[0][2]?'<div class="dkn">'+esc(x.rs[0][2])+'</div>':'')+(t===0?'<div class="dkm">'+(x.badSku?'<span class="tg nk">'+esc(tr('SKU mengandung huruf'))+'</span>':'')+(x.bad&&x.bad.size?'<span class="tg nk">'+esc(tr('Format nomor box salah'))+'</span>':'')+'</div>':'')+x.rs.map(r=>'<div class="dkm"><span class="kc'+(x.bad&&x.bad.has(r[0])?' bad':'')+'">'+esc(r[0])+'</span><span>QTY '+fmtN(r[3])+'</span><span>'+esc(r[4]||'-')+'</span></div>').join('')+(t===1?'<div class="dkm"><span>Cek SKU:</span><span class="kc">'+esc(x.pk||'-')+'</span></div>':'')+'</div>';
+  return '<div class="dki"><div class="dkt"><b>'+esc(x.sku)+'</b></div>'+(x.rs[0][2]?'<div class="dkn">'+esc(x.rs[0][2])+'</div>':'')+(t===3?'<div class="dkm"><span class="tg nk">'+esc(tr(x.why==='none'?'Tidak ada di tarikan data':'Belum ada nomor keep di tarikan'))+'</span></div>':'')+(t===0?'<div class="dkm">'+(x.badSku?'<span class="tg nk">'+esc(tr('SKU mengandung huruf'))+'</span>':'')+(x.bad&&x.bad.size?'<span class="tg nk">'+esc(tr('Format nomor box salah'))+'</span>':'')+'</div>':'')+x.rs.map(r=>'<div class="dkm"><span class="kc'+(x.bad&&x.bad.has(r[0])?' bad':'')+'">'+esc(r[0])+'</span><span>QTY '+fmtN(r[3])+'</span><span>'+esc(r[4]||'-')+'</span></div>').join('')+(t===1?'<div class="dkm"><span>Cek SKU:</span><span class="kc">'+esc(x.pk||'-')+'</span></div>':'')+'</div>';
 }
 function anRender(){
   const a=anomalies(),t=+$('#sgAn').dataset.v||0,b=$('#anBody');
@@ -2446,7 +2482,7 @@ const QTA={f:null};
 const nat=(m,...a)=>{try{window.Android&&Android[m]&&Android[m](...a)}catch(e){}};
 const qtaWin=()=>QTA.f&&QTA.f.contentWindow;
 function qtaOpen(){
-  const hint=()=>{try{qtaWin().say('Tahan volume bawah untuk SCAN',3000)}catch(e){}};
+  const hint=()=>{try{qtaWin().say('Tahan layar putih atau volume bawah untuk SCAN',3000)}catch(e){}};
   if(!QTA.f){const f=$('#qf');f.onload=hint;f.srcdoc=$('#qta-src').textContent.replace(/<\\\/script/g,'</script');QTA.f=f}
   else{const w=qtaWin();if(w&&w.resumeCam)w.resumeCam();hint()}
 }
@@ -2807,6 +2843,92 @@ $('#sgPa').onclick=e=>{const b=e.target.closest('button');if(!b)return;setSeg('#
 $('#bPa').onclick=()=>{closePn();setSeg('#sgPa',$('#sgPa').dataset.v||'0');paRender();$('#pa').classList.add('on')};
 $('#pa').onclick=e=>{if(e.target.id==='pa'||e.target.closest('.s2x'))$('#pa').classList.remove('on')};
 paUi();
+/* ===== Money Counter ===== */
+Object.assign(EN,{'Hitung uang tunai per pecahan, banyak mata uang':'Count cash by denomination, many currencies','Besar dulu':'Largest first','Kecil dulu':'Smallest first','lembar/keping':'notes/coins','Reset semua hitungan mata uang ini?':'Reset all counts for this currency?','Total':'Total'});
+const MC_CUR={
+  IDR:{s:'Rp',n:'Rupiah',loc:'id-ID',dec:0,d:[100000,50000,20000,10000,5000,2000,1000,500,200,100]},
+  USD:{s:'$',n:'US Dollar',loc:'en-US',dec:2,d:[100,50,20,10,5,2,1,0.5,0.25,0.1,0.05,0.01]},
+  EUR:{s:'€',n:'Euro',loc:'de-DE',dec:2,d:[500,200,100,50,20,10,5,2,1,0.5,0.2,0.1,0.05,0.02,0.01]},
+  SGD:{s:'S$',n:'Singapore Dollar',loc:'en-SG',dec:2,d:[1000,100,50,10,5,2,1,0.5,0.2,0.1,0.05]},
+  MYR:{s:'RM',n:'Ringgit',loc:'ms-MY',dec:2,d:[100,50,20,10,5,1,0.5,0.2,0.1,0.05]},
+  JPY:{s:'¥',n:'Yen',loc:'ja-JP',dec:0,d:[10000,5000,2000,1000,500,100,50,10,5,1]},
+  GBP:{s:'£',n:'Pound',loc:'en-GB',dec:2,d:[50,20,10,5,2,1,0.5,0.2,0.1,0.05,0.02,0.01]},
+  AUD:{s:'A$',n:'Australian Dollar',loc:'en-AU',dec:2,d:[100,50,20,10,5,2,1,0.5,0.2,0.1,0.05]}
+};
+let MC={cur:'IDR',big:true,counts:{}};
+try{const o=JSON.parse(localStorage.getItem('mrdiy-mc')||'null');if(o&&MC_CUR[o.cur])MC={cur:o.cur,big:o.big!==false,counts:o.counts||{}}}catch(e){}
+const mcSave=()=>{try{localStorage.setItem('mrdiy-mc',JSON.stringify(MC))}catch(e){}};
+const mcCnt=(c,d)=>((MC.counts[c]||{})[d])||0;
+function mcNum(c,v,fixed){const C=MC_CUR[c];return v.toLocaleString(C.loc,{minimumFractionDigits:fixed?C.dec:(Number.isInteger(v)?0:2),maximumFractionDigits:fixed?C.dec:(Number.isInteger(v)?0:2)})}
+const mcFmt=(c,v)=>MC_CUR[c].s+' '+mcNum(c,v,true);
+const mcDen=(c,d)=>MC_CUR[c].s+' '+mcNum(c,d,false);
+function mcTotals(){
+  const C=MC_CUR[MC.cur];let minor=0,n=0;
+  for(const d of C.d){const k=mcCnt(MC.cur,d);minor+=Math.round(d*100)*k;n+=k}
+  return {total:minor/100,n};
+}
+function mcSyncTotal(bump){
+  const t=mcTotals(),e=$('#mcT');
+  e.textContent=mcFmt(MC.cur,t.total);$('#mcC').textContent=t.n+' '+tr('lembar/keping');
+  if(bump){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+}
+function mcRow(d){
+  const k=mcCnt(MC.cur,d),C=MC_CUR[MC.cur];
+  return '<div class="mcr'+(k?' on':'')+'" data-den="'+d+'"><div class="mcd">'+esc(mcDen(MC.cur,d))+'</div><button class="mcb" data-st="-1" aria-label="-"'+(k?'':' disabled')+'>−</button><input class="mcn" type="text" inputmode="numeric" value="'+k+'" aria-label="Jumlah"><button class="mcb p" data-st="1" aria-label="+">+</button><div class="mcs">'+esc(mcFmt(MC.cur,Math.round(d*100)*k/100))+'</div></div>';
+}
+function mcRender(mode){
+  const old=mode==='order'?Object.fromEntries([...document.querySelectorAll('#mcList .mcr')].map(r=>[r.dataset.den,r.getBoundingClientRect().top])):null;
+  const C=MC_CUR[MC.cur];
+  $('#mcSub').textContent=MC.cur+' · '+C.n;
+  $('#mcChips').innerHTML=Object.keys(MC_CUR).map(c=>'<button class="chip'+(c===MC.cur?' on':'')+'" data-c="'+c+'">'+MC_CUR[c].s+' '+c+'</button>').join('');
+  setSeg('#sgMo',MC.big?'big':'small');
+  const o=[tr('Besar dulu'),tr('Kecil dulu')];$('#sgMo').children[1].textContent=o[0];$('#sgMo').children[2].textContent=o[1];
+  const ds=C.d.slice().sort((a,b)=>MC.big?b-a:a-b);
+  $('#mcList').innerHTML=ds.map(mcRow).join('');
+  mcSyncTotal(false);
+  const rows=[...$('#mcList').querySelectorAll('.mcr')];
+  if(old){
+    rows.forEach(r=>{const dy=old[r.dataset.den]-r.getBoundingClientRect().top;if(dy){r.style.transition='none';r.style.transform='translateY('+dy+'px)'}});
+    void $('#mcList').offsetHeight;
+    rows.forEach(r=>{r.style.transition='transform .45s cubic-bezier(.2,.8,.2,1)';r.style.transform=''});
+    setTimeout(()=>rows.forEach(r=>{r.style.transition=''}),500);
+  }else if(mode==='cur'){
+    rows.forEach((r,i)=>{r.style.animation='rise .45s cubic-bezier(.2,.8,.2,1) backwards';r.style.animationDelay=(i*28)+'ms'});
+  }
+}
+function mcSet(d,k){
+  k=Math.max(0,Math.min(999999,k|0));
+  (MC.counts[MC.cur]=MC.counts[MC.cur]||{})[d]=k;mcSave();
+  const r=$('#mcList').querySelector('[data-den="'+d+'"]');
+  if(r){r.classList.toggle('on',k>0);r.querySelector('.mcb').disabled=!k;r.querySelector('.mcs').textContent=mcFmt(MC.cur,Math.round(d*100)*k/100);const i=r.querySelector('.mcn');if(document.activeElement!==i)i.value=k}
+  mcSyncTotal(true);
+}
+$('#mcChips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||b.dataset.c===MC.cur)return;MC.cur=b.dataset.c;mcSave();mcRender('cur')});
+$('#sgMo').onclick=e=>{const b=e.target.closest('button');if(!b)return;if((b.dataset.v==='big')===MC.big)return;MC.big=b.dataset.v==='big';mcSave();mcRender('order')};
+/* tombol + / - : tahan untuk mengulang cepat */
+{
+  let tm=null,iv=null;
+  const stop=()=>{clearTimeout(tm);clearInterval(iv);tm=iv=null};
+  const step=(b)=>{const r=b.closest('.mcr'),d=+r.dataset.den;mcSet(d,mcCnt(MC.cur,d)+(+b.dataset.st))};
+  $('#mcList').addEventListener('pointerdown',e=>{
+    const b=e.target.closest('.mcb');if(!b||b.disabled)return;
+    e.preventDefault();step(b);
+    tm=setTimeout(()=>{iv=setInterval(()=>{if(b.disabled)stop();else step(b)},75)},420);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>$('#mcList').addEventListener(n,stop));
+  $('#mcList').addEventListener('input',e=>{
+    const i=e.target.closest('.mcn');if(!i)return;
+    const v=i.value.replace(/\D/g,'').slice(0,6);if(v!==i.value)i.value=v;
+    mcSet(+i.closest('.mcr').dataset.den,v===''?0:+v);
+  });
+  $('#mcList').addEventListener('focusin',e=>{if(e.target.classList.contains('mcn'))e.target.select()});
+  $('#mcList').addEventListener('focusout',e=>{const i=e.target.closest('.mcn');if(i)i.value=mcCnt(MC.cur,+i.closest('.mcr').dataset.den)});
+}
+$('#mcRst').onclick=async()=>{
+  if(!mcTotals().n)return;
+  if(await qDlg({title:'Reset semua hitungan mata uang ini?',ok:'Reset',danger:1})){MC.counts[MC.cur]={};mcSave();mcRender()}
+};
+mcRender();
 applyTheme();applyLang();filt();
 </script>
 <script type="text/plain" id="qta-src"><!DOCTYPE html>
@@ -2901,7 +3023,7 @@ footer button:active{filter:brightness(.88);transform:scale(.97)}
 .acts button{padding:11px 14px;font-size:14px;font-weight:700;color:#25208a;border-radius:4px;transition:background .15s}
 .acts button:active{background:rgba(37,32,138,.12)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
-</style>
+#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app input{-webkit-user-select:text;user-select:text}</style>
 </head>
 <body>
 <div id="app">
@@ -2948,7 +3070,7 @@ footer button:active{filter:brightness(.88);transform:scale(.97)}
   <button id="close" aria-label="Tutup kamera">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
-  <div id="hint">Tahan volume bawah untuk scan</div>
+  <div id="hint">Tahan layar atau volume bawah untuk scan</div>
 </div>
 
 <div id="dlg"><div class="card"><h2 id="dt"></h2><p id="dm"></p><div class="acts"><button id="dn">BATAL</button><button id="dy"></button></div></div></div>
@@ -3171,6 +3293,20 @@ addEventListener('keyup',e=>{if(e.key==='ArrowDown')holdEnd()});
 addEventListener('touchstart',()=>{try{ac&&ac.resume()}catch(e){}},{passive:true});
 window.pauseCam=()=>{holdEnd();if(stream)stream.getTracks().forEach(t=>t.stop());track=null};
 window.resumeCam=()=>{startCam()};
+/* tekan dan tahan area putih halaman = sama seperti tahan volume bawah */
+(function(){
+  let wh=false;
+  addEventListener('pointerdown',e=>{
+    if(wh||e.button>0)return;
+    const t=e.target;
+    if(!t||!t.closest||!t.closest('#app'))return;
+    if(t.closest('input,button,header,footer,#dlg,#ov,.it,textarea,#pill'))return;
+    wh=true;holdStart();
+  });
+  const rel=()=>{if(wh){wh=false;holdEnd()}};
+  addEventListener('pointerup',rel);addEventListener('pointercancel',rel);
+  addEventListener('contextmenu',e=>e.preventDefault());
+})();
 <\/script>
 </body>
 </html>
