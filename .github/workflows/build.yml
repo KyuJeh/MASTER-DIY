@@ -77,6 +77,11 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
               <uses-permission android:name="android.permission.CAMERA"/>
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+              <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+              <uses-permission android:name="android.permission.VIBRATE"/>
+              <uses-permission android:name="android.permission.WAKE_LOCK"/>
               <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
               <application
                   android:label="MASTER DIY"
@@ -100,6 +105,13 @@ jobs:
                       android:stateNotNeeded="true"
                       android:theme="@style/zxing_CaptureTheme"
                       android:windowSoftInputMode="stateAlwaysHidden"/>
+                  <receiver android:name=".ReminderReceiver" android:exported="false"/>
+                  <receiver android:name=".BootReceiver" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                          <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                      </intent-filter>
+                  </receiver>
               </application>
           </manifest>
           EOF
@@ -123,6 +135,221 @@ jobs:
           }
           EOF2
 
+          cat > $A/java/com/gabs/masterdiy/ReminderCore.java <<'EOF2'
+          package com.gabs.masterdiy;
+
+          import android.app.AlarmManager;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.media.AudioAttributes;
+          import android.media.AudioManager;
+          import android.media.RingtoneManager;
+          import android.net.Uri;
+          import android.os.Build;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.util.Calendar;
+          import java.util.Locale;
+
+          public class ReminderCore {
+              static final String CH = "rm_alarm";
+
+              static SharedPreferences sp(Context c) {
+                  return c.getSharedPreferences("rm", Context.MODE_PRIVATE);
+              }
+
+              static PendingIntent rPi(Context c, String id, int flags) {
+                  Intent i = new Intent(c, ReminderReceiver.class);
+                  i.setAction("com.gabs.masterdiy.RM." + id);
+                  i.putExtra("id", id);
+                  return PendingIntent.getBroadcast(c, id.hashCode(), i, flags | PendingIntent.FLAG_IMMUTABLE);
+              }
+
+              static long next(JSONObject o, long after) {
+                  try {
+                      int h = o.getInt("h");
+                      int m = o.getInt("m");
+                      JSONArray da = o.optJSONArray("d");
+                      if (da == null || da.length() == 0) {
+                          long at = o.optLong("at", 0);
+                          return at > after ? at : 0;
+                      }
+                      for (int k = 0; k < 8; k++) {
+                          Calendar c = Calendar.getInstance();
+                          c.set(Calendar.SECOND, 0);
+                          c.set(Calendar.MILLISECOND, 0);
+                          c.add(Calendar.DAY_OF_YEAR, k);
+                          c.set(Calendar.HOUR_OF_DAY, h);
+                          c.set(Calendar.MINUTE, m);
+                          if (c.getTimeInMillis() <= after) continue;
+                          int dow = c.get(Calendar.DAY_OF_WEEK) - 1;
+                          for (int i = 0; i < da.length(); i++) {
+                              if (da.getInt(i) == dow) return c.getTimeInMillis();
+                          }
+                      }
+                  } catch (Exception e) {
+                  }
+                  return 0;
+              }
+
+              static void scheduleOne(Context c, JSONObject o) {
+                  try {
+                      String id = o.getString("id");
+                      long t = next(o, System.currentTimeMillis());
+                      if (t <= 0) return;
+                      AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                      PendingIntent show = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
+                              PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                      am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, show), rPi(c, id, PendingIntent.FLAG_UPDATE_CURRENT));
+                  } catch (Exception e) {
+                  }
+              }
+
+              static void cancelAll(Context c) {
+                  try {
+                      String ids = sp(c).getString("ids", "");
+                      AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                      for (String id : ids.split(",")) {
+                          if (id.isEmpty()) continue;
+                          PendingIntent pi = rPi(c, id, PendingIntent.FLAG_NO_CREATE);
+                          if (pi != null) {
+                              am.cancel(pi);
+                              pi.cancel();
+                          }
+                      }
+                  } catch (Exception e) {
+                  }
+              }
+
+              static void scheduleAll(Context c) {
+                  try {
+                      JSONArray a = new JSONArray(sp(c).getString("json", "[]"));
+                      StringBuilder ids = new StringBuilder();
+                      for (int i = 0; i < a.length(); i++) {
+                          JSONObject o = a.getJSONObject(i);
+                          scheduleOne(c, o);
+                          ids.append(o.getString("id")).append(",");
+                      }
+                      sp(c).edit().putString("ids", ids.toString()).apply();
+                  } catch (Exception e) {
+                  }
+              }
+
+              static void setAll(Context c, String json) {
+                  cancelAll(c);
+                  sp(c).edit().putString("json", json).apply();
+                  scheduleAll(c);
+              }
+
+              static void notifyItem(Context c, JSONObject o) {
+                  try {
+                      String id = o.getString("id");
+                      String name = o.optString("n", "Pengingat");
+                      String link = o.optString("l", "");
+                      String hm = String.format(Locale.US, "%02d:%02d", o.getInt("h"), o.getInt("m"));
+                      String text = "Training jam " + hm + (link.isEmpty() ? "" : "\n" + link);
+                      NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                      Uri snd = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+                      long[] vib = new long[]{0, 700, 300, 700, 300, 700};
+                      if (Build.VERSION.SDK_INT >= 26) {
+                          NotificationChannel ch = new NotificationChannel(CH, "Pengingat training", NotificationManager.IMPORTANCE_HIGH);
+                          ch.setSound(snd, new AudioAttributes.Builder()
+                                  .setUsage(AudioAttributes.USAGE_ALARM)
+                                  .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                  .build());
+                          ch.enableVibration(true);
+                          ch.setVibrationPattern(vib);
+                          nm.createNotificationChannel(ch);
+                      }
+                      Intent open = new Intent(c, MainActivity.class);
+                      open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                      PendingIntent openPi = PendingIntent.getActivity(c, id.hashCode(), open,
+                              PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                      Notification.Builder b;
+                      if (Build.VERSION.SDK_INT >= 26) b = new Notification.Builder(c, CH);
+                      else b = new Notification.Builder(c);
+                      b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm);
+                      b.setContentTitle(name);
+                      b.setContentText(text);
+                      b.setStyle(new Notification.BigTextStyle().bigText(text));
+                      b.setContentIntent(openPi);
+                      b.setAutoCancel(true);
+                      b.setCategory(Notification.CATEGORY_ALARM);
+                      b.setFullScreenIntent(openPi, true);
+                      if (Build.VERSION.SDK_INT >= 26) {
+                          b.setTimeoutAfter(180000);
+                      } else {
+                          b.setPriority(Notification.PRIORITY_MAX);
+                          b.setSound(snd, AudioManager.STREAM_ALARM);
+                          b.setVibrate(vib);
+                      }
+                      if (!link.isEmpty()) {
+                          String u = link.matches("(?i)^[a-z][a-z0-9+.-]*:.*") ? link : "https://" + link;
+                          Intent v = new Intent(Intent.ACTION_VIEW, Uri.parse(u));
+                          v.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                          PendingIntent vp = PendingIntent.getActivity(c, id.hashCode() + 1, v,
+                                  PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                          b.addAction(0, "Buka link", vp);
+                      }
+                      Notification n = b.build();
+                      n.flags |= Notification.FLAG_INSISTENT;
+                      nm.notify(id.hashCode(), n);
+                  } catch (Exception e) {
+                  }
+              }
+          }
+          EOF2
+
+          cat > $A/java/com/gabs/masterdiy/ReminderReceiver.java <<'EOF2'
+          package com.gabs.masterdiy;
+
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class ReminderReceiver extends BroadcastReceiver {
+              @Override
+              public void onReceive(Context c, Intent i) {
+                  try {
+                      String id = i.getStringExtra("id");
+                      if (id == null) return;
+                      JSONArray a = new JSONArray(ReminderCore.sp(c).getString("json", "[]"));
+                      for (int k = 0; k < a.length(); k++) {
+                          JSONObject o = a.getJSONObject(k);
+                          if (id.equals(o.optString("id"))) {
+                              ReminderCore.notifyItem(c, o);
+                              ReminderCore.scheduleOne(c, o);
+                              break;
+                          }
+                      }
+                  } catch (Exception e) {
+                  }
+              }
+          }
+          EOF2
+
+          cat > $A/java/com/gabs/masterdiy/BootReceiver.java <<'EOF2'
+          package com.gabs.masterdiy;
+
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+
+          public class BootReceiver extends BroadcastReceiver {
+              @Override
+              public void onReceive(Context c, Intent i) {
+                  ReminderCore.scheduleAll(c);
+              }
+          }
+          EOF2
+
           cat > $A/java/com/gabs/masterdiy/MainActivity.java <<'EOF'
           package com.gabs.masterdiy;
 
@@ -141,6 +368,7 @@ jobs:
           import android.webkit.WebSettings;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
+          import android.os.Build;
           import android.content.ClipboardManager;
           import android.content.Context;
           import android.webkit.PermissionRequest;
@@ -357,6 +585,28 @@ jobs:
                           }
                       } catch (Exception e) { }
                       return "";
+                  }
+
+                  @JavascriptInterface
+                  public void setReminders(final String json) {
+                      ReminderCore.setAll(MainActivity.this, json);
+                      runOnUiThread(() -> {
+                          if (Build.VERSION.SDK_INT >= 33
+                                  && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                              requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 8);
+                          }
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void openLink(final String url) {
+                      runOnUiThread(() -> {
+                          try {
+                              String u = url.matches("(?i)^[a-z][a-z0-9+.-]*:.*") ? url : "https://" + url;
+                              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
+                          } catch (Exception e) {
+                          }
+                      });
                   }
 
                   @JavascriptInterface
