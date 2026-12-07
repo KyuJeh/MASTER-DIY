@@ -541,6 +541,28 @@ jobs:
                   }
 
                   @JavascriptInterface
+                  public void saveImage(final String name, final String mime, final String b64, final boolean share) {
+                      try {
+                          byte[] bytes = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                          final Uri uri = writeToDownloads(name, bytes, mime);
+                          runOnUiThread(() -> {
+                              if (share && uri != null) {
+                                  Intent i = new Intent(Intent.ACTION_SEND);
+                                  i.setType(mime);
+                                  i.putExtra(Intent.EXTRA_STREAM, uri);
+                                  i.setClipData(ClipData.newRawUri(name, uri));
+                                  i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                  startActivity(Intent.createChooser(i, "Bagikan"));
+                              }
+                              web.evaluateJavascript("window.onSaved&&onSaved(true)", null);
+                          });
+                      } catch (Exception ex) {
+                          final String em = String.valueOf(ex.getMessage());
+                          runOnUiThread(() -> web.evaluateJavascript("window.onSaved&&onSaved(false," + JSONObject.quote(em) + ")", null));
+                      }
+                  }
+
+                  @JavascriptInterface
                   public void save(final String name, final String text) {
                       try {
                           final Uri uri = writeToDownloads(name, text.getBytes("UTF-8"), "text/plain");
