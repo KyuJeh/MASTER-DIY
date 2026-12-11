@@ -546,6 +546,22 @@ body,#v-home{background:var(--bg)}
 .pgr .pgl{min-width:0;font-size:11px;letter-spacing:.04em}
 .pgs{gap:4px}.pgs b{min-width:26px;font-size:19px}
 #pgCol{border-radius:50%;overflow:hidden;width:30px;height:30px}
+
+#pgCv{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* Money Counter: tombol lebih besar agar tidak salah ketuk */
+.mcr{grid-template-columns:minmax(54px,.9fr) 56px 52px 56px minmax(56px,1fr);gap:8px;padding:6px 10px;margin-bottom:8px}
+.mcb{width:56px;height:46px;border-radius:14px;font-size:27px}
+.mcn{width:52px;height:46px}
+.mcs{font-size:11.5px}
+/* POP: pemilih alamat + harga di popup QR */
+.adg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.adc{padding:12px 4px;text-align:center;font-size:14px}
+.adc.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.qpr{display:flex;gap:8px;margin:14px 0 10px;width:100%}
+.qpr input{flex:1;min-width:0;border:2px solid #fff;border-radius:14px;background:#111;color:#fff;font:inherit;font-weight:800;font-size:18px;padding:11px 14px;outline:none;text-align:center}
+.qpr input::placeholder{color:#999;opacity:1}
+.qpr .pri{width:auto;padding:0 20px;margin:0;background:#fff;color:#000;box-shadow:none}
 </style>
 </head>
 <body>
@@ -584,7 +600,7 @@ body,#v-home{background:var(--bg)}
 <div class="card">
   <div class="fn"><input type="text" id="fname" value="POP-Rumah" maxlength="80" autocomplete="off"><span>.xlsx</span></div>
   <div class="bar" style="margin:0"><button class="p" id="xlsx"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg><span data-t>Bagikan</span></button><button id="clear" data-t>Hapus semua</button></div>
-  <button class="pri" id="dlTxt" style="margin-top:10px"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span data-t>Unduh hasil tembak (.txt)</span></button>
+  <button class="pri" id="dlTxt" style="margin-top:10px"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span data-t>Unduh & bagikan hasil tembak (.txt)</span></button>
 </div>
   </div>
 </div>
@@ -605,6 +621,7 @@ body,#v-home{background:var(--bg)}
 
 <div class="view" id="v-qta"><iframe id="qf" allow="camera *" title="QTA"></iframe></div>
 
+<div class="sh2" id="adp"><div class="s2 auto"><div class="s2h"><span data-t>Pilih alamat</span><button class="ib s2x" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="s2b"><div class="pl">OB</div><div class="adg" id="adgOB"></div><div class="pl" style="margin-top:14px">FD</div><div class="adg" id="adgFD"></div><button class="pri qdn" id="adClr" style="margin-top:16px" data-t>Kosongkan</button></div></div></div>
 <div class="sh2" id="rme"><div class="s2 auto"><div class="s2h"><span id="rmeT"></span><button class="ib s2x" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="s2b">
 <label class="f" data-t>Nama training</label><input type="text" class="qi" id="rmN" maxlength="80" autocomplete="off" data-tp="Nama training" placeholder="Nama training">
 <label class="f" data-t>Link training</label><input type="text" class="qi" id="rmL" inputmode="url" autocomplete="off" data-tp="Link training" placeholder="https://...">
@@ -618,7 +635,7 @@ body,#v-home{background:var(--bg)}
   <div class="wrap pgw">
     <div id="pgBox"><canvas id="pgCv"></canvas><button class="pgempty" id="pgEmpty"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t>Pilih foto untuk memulai</span></button></div>
     <div class="pgsel" id="pgSelBar"><button class="chip" data-a2="r" data-t>Ganti foto</button><button class="chip" data-a2="c" data-t>Kosongkan</button><button class="chip" data-a2="x" data-t>Batal</button></div>
-    <div class="anote pghint" data-t>Ketuk dua kotak untuk menukar posisi</div>
+    <div class="anote pghint" data-t>Ketuk dua kotak atau tahan lalu tarik foto untuk menukar posisi</div>
     <div class="pgcard">
       <div class="pgr"><span class="pgl" data-t>Kolom</span><span class="pgs"><button class="mcb" data-g="c-">−</button><b id="pgC">3</b><button class="mcb p" data-g="c+">+</button></span><span class="pgl" data-t>Baris</span><span class="pgs"><button class="mcb" data-g="r-">−</button><b id="pgR">3</b><button class="mcb p" data-g="r+">+</button></span></div>
       <div class="pgp" id="pgPre"><button class="chip" id="pgFitB" data-t>Sesuaikan</button><button class="chip" data-p="2x2">2×2</button><button class="chip" data-p="3x3">3×3</button><button class="chip" data-p="4x4">4×4</button><button class="chip" data-p="5x5">5×5</button><button class="chip" data-p="6x6">6×6</button><button class="chip" data-p="10x10">10×10</button><button class="chip" data-p="20x20">20×20</button><button class="chip" data-p="30x30">30×30</button></div>
@@ -706,7 +723,7 @@ body,#v-home{background:var(--bg)}
 <div id="kl"><div class="qc"><div style="font-weight:900;font-size:17px;margin-bottom:10px" data-t>Link data keep</div><input type="text" id="klink" autocomplete="off" data-tp="Tempel link Google Sheets" placeholder="Tempel link Google Sheets" style="text-align:left"><div id="kSt" style="color:var(--mute);font-weight:700;font-size:13px;margin:10px 0"></div><button class="pri" id="kgo" data-t>Simpan link</button><button class="pri" id="kx" style="background:none;border:2px solid var(--ol);margin-top:8px;color:var(--tx)" data-t>Tutup</button></div></div>
 <div id="scan"><div data-t>Arahkan kamera ke barcode SKU</div><video id="vid" playsinline muted></video><button class="bar" style="border:1px solid #444;background:none;color:#fff;border-radius:14px;padding:12px 24px;font-weight:800" id="scanStop" data-t>Batal</button></div>
 <input type="file" id="pick" accept="image/*" capture="environment" hidden>
-<div id="qr"><div class="qc"><div class="qs" id="qrimg"></div><div class="qt" id="qrtxt"></div><button class="pri" id="qrx" data-t>Tutup</button></div></div>
+<div id="qr"><div class="qc"><div class="qs" id="qrimg"></div><div class="qt" id="qrtxt"></div><div class="qpr"><input type="text" id="qrP" inputmode="numeric" autocomplete="off" data-tp="Harga" placeholder="Harga"><button class="pri" id="qrPs" data-t>Simpan</button></div><button class="pri" id="qrx" data-t>Tutup</button></div></div>
 <div id="toast"></div>
 
 <script>
@@ -2214,7 +2231,7 @@ function show(id){
 function openApp(id){closePn();if(cur!==id)show(id)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a)openApp(a.dataset.a)});
 document.querySelectorAll('.bk').forEach(b=>b.onclick=()=>show('home'));
-window.onBack=()=>{if($('#qd').classList.contains('on')){qdCancel();return true}if(cur==='qta'&&!pn.classList.contains('on')){const w=qtaWin();if(w&&w.onBack){w.onBack();return true}}for(const id of ['#qv','#qe','#qm','#rme','#mcp','#pa','#kn','#an','#rw','#kl','#qr']){const e=$(id);if(e&&e.classList.contains('on')){e.classList.remove('on');return true}}if($('#scan').classList.contains('on')){stopScan();return true}if(pn.classList.contains('on')){closePn();return true}if(cur==='qr'&&QR.cur){qrUp();return true}if(cur!=='home'){show('home');return true}return false};
+window.onBack=()=>{if($('#qd').classList.contains('on')){qdCancel();return true}if(cur==='qta'&&!pn.classList.contains('on')){const w=qtaWin();if(w&&w.onBack){w.onBack();return true}}for(const id of ['#qv','#qe','#qm','#adp','#rme','#mcp','#pa','#kn','#an','#rw','#kl','#qr']){const e=$(id);if(e&&e.classList.contains('on')){e.classList.remove('on');return true}}if($('#scan').classList.contains('on')){stopScan();return true}if(pn.classList.contains('on')){closePn();return true}if(cur==='qr'&&QR.cur){qrUp();return true}if(cur!=='home'){show('home');return true}return false};
 /* pencarian */
 function filt(){
   const v=$('#q').value.trim().toLowerCase();let n=0;
@@ -2664,7 +2681,16 @@ function qtaOpen(){
   else{const w=qtaWin();if(w&&w.resumeCam)w.resumeCam();hint()}
 }
 function qtaClose(){const w=qtaWin();if(w&&w.pauseCam)w.pauseCam()}
+let wlk=null;
+function keepAwake(on){
+  nat('keepOn',on);
+  try{
+    if(on){if(navigator.wakeLock&&!wlk)navigator.wakeLock.request('screen').then(l=>{wlk=l;l.addEventListener('release',()=>{wlk=null})}).catch(()=>{})}
+    else if(wlk){wlk.release();wlk=null}
+  }catch(e){}
+}
 function qtaHook(p,id){
+  if(id==='mc')keepAwake(true);else if(p==='mc')keepAwake(false);
   if(id==='qta'){qtaOpen();nat('setVol',true);nat('statusBar','#25208a',false)}
   else if(p==='qta'){qtaClose();nat('setVol',false);sbHome()}
 }
@@ -3101,17 +3127,23 @@ $('#mcp').onclick=e=>{
   if(b.dataset.c!==MC.cur){MC.cur=b.dataset.c;mcSave();mcRender('swap')}
 };
 $('#sgMo').onclick=e=>{const b=e.target.closest('button');if(!b)return;if((b.dataset.v==='big')===MC.big)return;MC.big=b.dataset.v==='big';mcSave();mcRender('swap')};
-/* tombol + / - : tahan untuk mengulang cepat */
+/* tombol + / - : satu ketukan = satu langkah (dihitung saat jari diangkat); tahan = mengulang cepat; geser = batal */
 {
-  let tm=null,iv=null;
-  const stop=()=>{clearTimeout(tm);clearInterval(iv);tm=iv=null};
+  let tm=null,iv=null,cand=null,held=false;
+  const stop=()=>{clearTimeout(tm);clearInterval(iv);tm=iv=null;cand=null};
   const step=(b)=>{const r=b.closest('.mcr'),d=+r.dataset.den;mcSet(d,mcCnt(MC.cur,d)+(+b.dataset.st))};
-  $('#mcList').addEventListener('pointerdown',e=>{
+  const L=$('#mcList');
+  L.addEventListener('pointerdown',e=>{
     const b=e.target.closest('.mcb');if(!b||b.disabled)return;
-    e.preventDefault();step(b);
-    tm=setTimeout(()=>{iv=setInterval(()=>{if(b.disabled)stop();else step(b)},75)},420);
+    cand={b,x:e.clientX,y:e.clientY};held=false;
+    tm=setTimeout(()=>{if(!cand)return;held=true;step(b);iv=setInterval(()=>{if(b.disabled)stop();else step(b)},85)},450);
   });
-  ['pointerup','pointercancel','pointerleave'].forEach(n=>$('#mcList').addEventListener(n,stop));
+  L.addEventListener('pointermove',e=>{if(cand&&Math.hypot(e.clientX-cand.x,e.clientY-cand.y)>8)stop()});
+  L.addEventListener('pointerup',e=>{
+    const c=cand,was=held;stop();held=false;
+    if(c&&!was&&!c.b.disabled&&e.target.closest('.mcb')===c.b)step(c.b);
+  });
+  ['pointercancel','pointerleave'].forEach(n=>L.addEventListener(n,()=>{stop();held=false}));
   $('#mcList').addEventListener('click',async e=>{
     const n=e.target.closest('.mcn');if(!n)return;
     const r=n.closest('.mcr'),d=+r.dataset.den;
@@ -3288,51 +3320,91 @@ $('#apps').addEventListener('click',e=>{
 },true);
 favRender();
 /* ===== POP Rumah: alamat FD01-FD10 + unduh hasil tembak (.txt) ===== */
-Object.assign(EN,{'Unduh hasil tembak (.txt)':'Download shot results (.txt)','Belum ada alamat yang dipilih':'No address selected yet','SKU tanpa alamat dilewati':'SKUs without address skipped'});
-const FDS=['',...Array.from({length:10},(_,i)=>'FD'+String(i+1).padStart(2,'0'))];
-let popMiss=0;
+Object.assign(EN,{'Unduh & bagikan hasil tembak (.txt)':'Download & share shot results (.txt)','Pilih alamat':'Pick address','Kosongkan':'Clear','Belum ada alamat yang dipilih':'No address selected yet','SKU tanpa alamat dilewati':'SKUs without address skipped'});
+const OBS=Array.from({length:6},(_,i)=>'OB'+String(i+1).padStart(2,'0')),FDS=Array.from({length:10},(_,i)=>'FD'+String(i+1).padStart(2,'0'));
+let popMiss=0,popAdId=null;
+$('#adgOB').innerHTML=OBS.map(v=>'<button class="chip adc" data-v="'+v+'">'+v+'</button>').join('');
+$('#adgFD').innerHTML=FDS.map(v=>'<button class="chip adc" data-v="'+v+'">'+v+'</button>').join('');
 $('#list').addEventListener('click',e=>{
   const b=e.target.closest('[data-ad]');if(!b)return;
   e.stopPropagation();e.preventDefault();
   const d=data.find(x=>String(x.id)===b.dataset.ad);if(!d)return;
-  d.a=FDS[(FDS.indexOf(d.a||'')+1)%FDS.length];
-  store();render();
+  popAdId=d.id;
+  document.querySelectorAll('#adp .adc').forEach(c=>c.classList.toggle('on',c.dataset.v===d.a));
+  $('#adp').classList.add('on');
 },true);
+$('#adp').onclick=e=>{
+  if(e.target.id==='adp'||e.target.closest('.s2x')){$('#adp').classList.remove('on');return}
+  const c=e.target.closest('.adc'),clr=e.target.closest('#adClr');
+  if(!c&&!clr)return;
+  const d=data.find(x=>x.id===popAdId);
+  if(d){d.a=clr?'':c.dataset.v;store();render()}
+  $('#adp').classList.remove('on');
+};
 function popTxt(){
-  const rows=data.filter(d=>d.a);
-  if(!rows.length){toast('Belum ada alamat yang dipilih');return}
-  popMiss=data.length-rows.length;
-  const txt=rows.map(d=>'S,'+d.a+','+d.sku).join('\n')+'\n';
+  if(!data.length){toast('Belum ada data');return}
+  popMiss=0;
+  const txt=data.map(d=>d.a?'S,'+d.a+','+d.sku:d.sku+',1').join('\n')+'\n';
   const name='Hasil-Tembak-'+dstr(new Date()).replace(/\//g,'-')+'.txt';
   if(window.Native&&Native.save){Native.save(name,txt);return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click();
-  if(popMiss)toast(popMiss+' '+tr('SKU tanpa alamat dilewati'));
+}
+/* harga langsung dari popup QR */
+let popQrId=null;
+const _showQR=showQR;
+showQR=function(id){
+  _showQR(id);
+  const d=data.find(x=>String(x.id)===String(id));if(!d)return;
+  popQrId=d.id;$('#qrP').value=d.harga!=null?fmt(d.harga):'';
+};
+$('#qrP').addEventListener('input',e=>{e.target.value=fmt(e.target.value)});
+function popQrSave(){
+  const v=$('#qrP').value.replace(/\./g,'');
+  if(v===''){toast('Isi harga dulu');return}
+  const d=data.find(x=>x.id===popQrId);if(!d)return;
+  d.harga=Number(v);store();render();$('#qr').classList.remove('on');toast('Harga tersimpan');
+}
+$('#qrPs').onclick=popQrSave;
+$('#qrP').addEventListener('keydown',e=>{if(e.key==='Enter')popQrSave()});
+/* layar paling terang saat popup QR tampil */
+{
+  const sync=()=>{const on=$('#qr').classList.contains('on')||$('#qv').classList.contains('on');nat('setBright',on?1.0:-1.0)};
+  const mo=new MutationObserver(sync);
+  ['#qr','#qv'].forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:['class']}));
 }
 $('#dlTxt').onclick=popTxt;
 /* ===== Photo Grid ===== */
-Object.assign(EN,{'Susun foto jadi kolase kotak sampai 30×30':'Arrange photos into a grid up to 30×30','Kolom':'Columns','Baris':'Rows','Jarak':'Gap','Sudut':'Corners','Pas':'Fit','Isi':'Fill','Utuh':'Whole','Latar':'Background','Ukuran':'Size','Tambah foto':'Add photos','Unduh':'Download','Acak':'Shuffle','Sesuaikan':'Fit grid','Ganti foto':'Replace photo','Kosongkan':'Clear','Tambah foto dulu':'Add photos first','Menyiapkan gambar...':'Preparing image...','Memuat foto':'Loading photos','Maksimal 900 foto':'Maximum 900 photos','foto':'photos','Pilih foto untuk memulai':'Pick photos to start','Ketuk dua kotak untuk menukar posisi':'Tap two cells to swap them','Hapus semua foto?':'Remove all photos?','foto gagal dimuat':'photos failed to load','Foto disimpan':'Saved'});
+Object.assign(EN,{'Susun foto jadi kolase kotak sampai 30×30':'Arrange photos into a grid up to 30×30','Kolom':'Columns','Baris':'Rows','Jarak':'Gap','Sudut':'Corners','Pas':'Fit','Isi':'Fill','Utuh':'Whole','Latar':'Background','Ukuran':'Size','Tambah foto':'Add photos','Unduh':'Download','Acak':'Shuffle','Sesuaikan':'Fit grid','Ganti foto':'Replace photo','Kosongkan':'Clear','Tambah foto dulu':'Add photos first','Menyiapkan gambar...':'Preparing image...','Memuat foto':'Loading photos','Maksimal 900 foto':'Maximum 900 photos','foto':'photos','Pilih foto untuk memulai':'Pick photos to start','Ketuk dua kotak atau tahan lalu tarik foto untuk menukar posisi':'Tap two cells, or hold and drag a photo, to swap them','Hapus semua foto?':'Remove all photos?','foto gagal dimuat':'photos failed to load','Foto disimpan':'Saved'});
 const PG={items:[],order:[],cols:3,rows:3,gap:3,rad:6,bg:'#000000',fit:'cover',fmt:'jpg',sz:1,auto:true,sel:-1};
 try{const o=JSON.parse(localStorage.getItem('mrdiy-pg')||'null');if(o)for(const k of ['cols','rows','gap','rad','bg','fit','fmt','sz','auto'])if(o[k]!==undefined)PG[k]=o[k]}catch(e){}
 const PGSZ=[1080,2048,4096],pgCap=()=>PG.cols*PG.rows;
 const pgSave=()=>{try{localStorage.setItem('mrdiy-pg',JSON.stringify({cols:PG.cols,rows:PG.rows,gap:PG.gap,rad:PG.rad,bg:PG.bg,fit:PG.fit,fmt:PG.fmt,sz:PG.sz,auto:PG.auto}))}catch(e){}};
 function pgEnsure(){while(PG.order.length<pgCap())PG.order.push(-1)}
 function pgRR(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();if(r<=0.5){ctx.rect(x,y,w,h);return}ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-function pgPaint(ctx,c,preview){
+function pgPaint(ctx,c,preview,dr){
   const g=c*PG.gap/100,inner=Math.max(1,c-g),r=inner*PG.rad/100;
   ctx.fillStyle=PG.bg;ctx.fillRect(0,0,PG.cols*c,PG.rows*c);
   for(let i=0;i<pgCap();i++){
     const x=(i%PG.cols)*c+g/2,y=Math.floor(i/PG.cols)*c+g/2,k=PG.order[i],it=k>=0?PG.items[k]:null;
     ctx.save();pgRR(ctx,x,y,inner,inner,r);ctx.clip();
-    if(it){
+    if(it&&!(dr&&dr.i===i)){
       const w=it.w,h=it.h;
       if(PG.fit==='cover'){const s=Math.max(inner/w,inner/h),sw=inner/s,sh=inner/s;ctx.drawImage(it.b,(w-sw)/2,(h-sh)/2,sw,sh,x,y,inner,inner)}
       else{const s=Math.min(inner/w,inner/h),dw=w*s,dh=h*s;ctx.drawImage(it.b,x+(inner-dw)/2,y+(inner-dh)/2,dw,dh)}
     }else if(preview){ctx.fillStyle='rgba(128,128,128,.28)';ctx.fillRect(x,y,inner,inner)}
     ctx.restore();
-    if(preview&&i===PG.sel){ctx.lineWidth=Math.max(2,c*.07);ctx.strokeStyle='#3b8cff';pgRR(ctx,x,y,inner,inner,r);ctx.stroke()}
+    if(preview&&dr&&dr.over===i&&dr.over!==dr.i){ctx.lineWidth=Math.max(3,c*.09);ctx.strokeStyle='#3b8cff';pgRR(ctx,x,y,inner,inner,r);ctx.stroke()}
+    if(preview&&i===PG.sel&&!dr){ctx.lineWidth=Math.max(2,c*.07);ctx.strokeStyle='#3b8cff';pgRR(ctx,x,y,inner,inner,r);ctx.stroke()}
+  }
+  if(preview&&dr&&dr.it){
+    const it=dr.it,sz=inner*1.12,gx=dr.gx-sz/2,gy=dr.gy-sz/2;
+    ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=Math.max(8,c*.3);ctx.shadowOffsetY=Math.max(2,c*.08);
+    pgRR(ctx,gx,gy,sz,sz,r);ctx.fillStyle=PG.bg;ctx.fill();ctx.restore();
+    ctx.save();pgRR(ctx,gx,gy,sz,sz,r);ctx.clip();
+    const w=it.w,h=it.h,s=Math.max(sz/w,sz/h),sw=sz/s,sh=sz/s;ctx.drawImage(it.b,(w-sw)/2,(h-sh)/2,sw,sh,gx,gy,sz,sz);ctx.restore();
   }
 }
-let pgRaf=0;
+let pgRaf=0,PGD=null;
 function pgDraw(){cancelAnimationFrame(pgRaf);pgRaf=requestAnimationFrame(pgDrawNow)}
 function pgDrawNow(){
   pgEnsure();
@@ -3343,7 +3415,7 @@ function pgDrawNow(){
   const pw=Math.round(cw*dpr),ph=Math.round(ch*dpr);
   if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
   const ctx=cv.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.scale(pw/cw,ph/ch);
-  pgPaint(ctx,cell,true);
+  pgPaint(ctx,cell,true,PGD);
   $('#pgEmpty').style.display=PG.items.length?'none':'flex';
 }
 function pgUi(){
@@ -3363,46 +3435,106 @@ function pgFit(){
   PG.cols=c;PG.rows=r;PG.auto=true;pgSave();pgUi();pgDraw();
 }
 /* memuat foto */
+async function pgDecode(file){
+  try{return await createImageBitmap(file)}catch(e1){
+    const url=URL.createObjectURL(file);
+    try{
+      const img=new Image();img.decoding='async';img.src=url;
+      if(img.decode)await img.decode();else await new Promise((res,rej)=>{img.onload=res;img.onerror=rej});
+      return img;
+    }finally{setTimeout(()=>URL.revokeObjectURL(url),4000)}
+  }
+}
 async function pgLoad(file,W){
-  const bmp=await createImageBitmap(file),k=Math.min(1,W/Math.max(bmp.width,bmp.height));
-  if(k>=1)return {b:bmp,w:bmp.width,h:bmp.height};
-  const out=await createImageBitmap(bmp,{resizeWidth:Math.max(1,Math.round(bmp.width*k)),resizeHeight:Math.max(1,Math.round(bmp.height*k)),resizeQuality:'medium'});
-  bmp.close();return {b:out,w:out.width,h:out.height};
+  const src=await pgDecode(file),sw=src.naturalWidth||src.width,sh=src.naturalHeight||src.height;
+  if(!sw||!sh)throw new Error('ukuran 0');
+  const k=Math.min(1,W/Math.max(sw,sh)),tw=Math.max(1,Math.round(sw*k)),th=Math.max(1,Math.round(sh*k));
+  const cv=document.createElement('canvas');cv.width=tw;cv.height=th;
+  const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(src,0,0,tw,th);
+  try{if(src.close)src.close()}catch(e){}
+  return {b:cv,w:tw,h:th};
 }
 async function pgAdd(files){
-  let arr=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name));
+  let arr=[...files];
   const room=900-PG.items.length;
   if(arr.length>room){arr=arr.slice(0,Math.max(0,room));toast('Maksimal 900 foto')}
   if(!arr.length)return;
   const W=arr.length<=25?1024:arr.length<=100?640:arr.length<=400?400:256;
-  $('#pgProg').classList.add('on');let fail=0;
+  $('#pgProg').classList.add('on');let fail=0,err='';
   for(let i=0;i<arr.length;i++){
     $('#pgPt').textContent=tr('Memuat foto')+' '+(i+1)+'/'+arr.length;$('#pgPi').style.width=((i+1)/arr.length*100)+'%';
     await new Promise(r=>setTimeout(r,0));
     try{
       const it=await pgLoad(arr[i],W),idx=PG.items.length;PG.items.push(it);
-      let s=PG.order.indexOf(-1);if(s<0||s>=Math.max(pgCap(),PG.order.length)){s=-1}
+      const s=PG.order.indexOf(-1);
       if(s>=0)PG.order[s]=idx;else PG.order.push(idx);
-    }catch(e){fail++}
+    }catch(e){fail++;err=(e&&e.message)||String(e)}
   }
   $('#pgProg').classList.remove('on');
-  if(fail)toast(fail+' '+tr('foto gagal dimuat'));
+  if(fail)toast(fail+' '+tr('foto gagal dimuat')+(err?': '+err:''));
   if(PG.auto)pgFit();else{pgUi();pgDraw()}
 }
 $('#pgAdd').onclick=()=>$('#pgFile').click();
 $('#pgFile').onchange=e=>{const f=e.target.files;if(f&&f.length)pgAdd([...f]);e.target.value=''};
 $('#pgEmpty').onclick=()=>$('#pgFile').click();
-/* sentuh kotak: pilih / tukar */
-$('#pgCv').addEventListener('click',e=>{
-  const cv=$('#pgCv'),r=cv.getBoundingClientRect(),c=r.width/PG.cols;
+/* sentuh kotak: ketuk = pilih; tahan lalu tarik = tukar dua kotak saja */
+const pgHit=e=>{
+  const r=$('#pgCv').getBoundingClientRect(),c=r.width/PG.cols;
   const x=Math.floor((e.clientX-r.left)/c),y=Math.floor((e.clientY-r.top)/c);
-  if(x<0||y<0||x>=PG.cols||y>=PG.rows)return;
-  const i=y*PG.cols+x;pgEnsure();
+  return (x<0||y<0||x>=PG.cols||y>=PG.rows)?-1:y*PG.cols+x;
+};
+let PGT=null;
+function pgDragStart(){
+  const t=PGT;if(!t||t.on)return;
+  t.on=true;PG.sel=-1;
+  try{$('#pgCv').setPointerCapture(t.id)}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  pgDragUpdate();
+}
+function pgDragUpdate(){
+  const t=PGT;if(!t||!t.on)return;
+  const r=$('#pgCv').getBoundingClientRect();
+  PGD={i:t.i,it:PG.items[t.k],gx:t.x-r.left,gy:t.y-r.top,over:pgHit({clientX:t.x,clientY:t.y})};
+  pgDraw();
+}
+$('#pgCv').addEventListener('pointerdown',e=>{
+  if(PGT||(e.button>0))return;
+  const i=pgHit(e);if(i<0)return;pgEnsure();
+  const k=PG.order[i];
+  PGT={i,k,id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,on:false,mouse:e.pointerType==='mouse',timer:0};
+  if(k>=0&&PG.items[k]&&!PGT.mouse)PGT.timer=setTimeout(pgDragStart,230);
+});
+$('#pgCv').addEventListener('pointermove',e=>{
+  const t=PGT;if(!t)return;
+  t.x=e.clientX;t.y=e.clientY;
+  const d=Math.hypot(t.x-t.x0,t.y-t.y0);
+  if(!t.on){
+    if(t.mouse&&d>6&&t.k>=0&&PG.items[t.k]){pgDragStart()}
+    else if(!t.mouse&&d>10){clearTimeout(t.timer);t.moved=true}
+    t.moved=t.moved||d>10;
+  }
+  if(t.on)pgDragUpdate();
+});
+function pgDragEnd(e){
+  const t=PGT;if(!t)return;PGT=null;clearTimeout(t.timer);
+  if(t.on){
+    const j=(e&&e.type==='pointerup')?pgHit({clientX:t.x,clientY:t.y}):-1;
+    PGD=null;
+    if(j>=0&&j!==t.i){const o=PG.order;const v=o[t.i];o[t.i]=o[j];o[j]=v}
+    pgUi();pgDraw();return;
+  }
+  if(t.moved||!e||e.type!=='pointerup')return;
+  /* ketukan biasa: pilih / batalkan pilihan / tukar dengan kotak terpilih */
+  const i=t.i;pgEnsure();
   if(PG.sel<0){if(!PG.items.length){$('#pgFile').click();return}PG.sel=i}
   else if(PG.sel===i)PG.sel=-1;
-  else{const t=PG.order[PG.sel];PG.order[PG.sel]=PG.order[i];PG.order[i]=t;PG.sel=-1}
+  else{const v=PG.order[PG.sel];PG.order[PG.sel]=PG.order[i];PG.order[i]=v;PG.sel=-1}
   pgUi();pgDraw();
-});
+}
+$('#pgCv').addEventListener('pointerup',pgDragEnd);
+$('#pgCv').addEventListener('pointercancel',pgDragEnd);
+$('#pgCv').addEventListener('touchmove',e=>{if(PGT&&PGT.on)e.preventDefault()},{passive:false});
+$('#pgCv').addEventListener('contextmenu',e=>e.preventDefault());
 $('#pgSelBar').addEventListener('click',e=>{
   const b=e.target.closest('[data-a2]');if(!b||PG.sel<0)return;
   if(b.dataset.a2==='x'){PG.sel=-1}
@@ -3437,7 +3569,7 @@ $('#pgShuf').onclick=()=>{
 };
 $('#pgClr').onclick=async()=>{
   if(!PG.items.length)return;
-  if(await qDlg({title:'Hapus semua foto?',ok:'Hapus',danger:1})){PG.items.forEach(it=>{try{it.b.close()}catch(e){}});PG.items=[];PG.order=[];PG.sel=-1;pgUi();pgDraw()}
+  if(await qDlg({title:'Hapus semua foto?',ok:'Hapus',danger:1})){PG.items.forEach(it=>{try{if(it.b.close)it.b.close()}catch(e){}});PG.items=[];PG.order=[];PG.sel=-1;pgUi();pgDraw()}
 };
 /* hasil: unduh / bagikan */
 async function pgOut(share){
