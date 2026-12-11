@@ -3436,13 +3436,17 @@ function pgFit(){
 }
 /* memuat foto */
 async function pgDecode(file){
-  try{return await createImageBitmap(file)}catch(e1){
-    const url=URL.createObjectURL(file);
-    try{
-      const img=new Image();img.decoding='async';img.src=url;
-      if(img.decode)await img.decode();else await new Promise((res,rej)=>{img.onload=res;img.onerror=rej});
-      return img;
-    }finally{setTimeout(()=>URL.revokeObjectURL(url),4000)}
+  try{
+    const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error||new Error('baca gagal'));r.readAsDataURL(file)});
+    const img=new Image();img.src=url;
+    await (img.decode?img.decode():new Promise((a,b)=>{img.onload=a;img.onerror=b}));
+    return img;
+  }catch(e1){
+    try{return await createImageBitmap(file)}catch(e2){
+      const url=URL.createObjectURL(file);
+      try{const img=new Image();img.src=url;await (img.decode?img.decode():new Promise((a,b)=>{img.onload=a;img.onerror=b}));return img}
+      finally{setTimeout(()=>URL.revokeObjectURL(url),4000)}
+    }
   }
 }
 async function pgLoad(file,W){
@@ -3474,9 +3478,35 @@ async function pgAdd(files){
   if(fail)toast(fail+' '+tr('foto gagal dimuat')+(err?': '+err:''));
   if(PG.auto)pgFit();else{pgUi();pgDraw()}
 }
-$('#pgAdd').onclick=()=>$('#pgFile').click();
+const pgNative=()=>!!(window.Native&&Native.pickPhotos);
+function pgPickAdd(){const room=900-PG.items.length;if(room<=0){toast('Maksimal 900 foto');return}if(pgNative())Native.pickPhotos(0,room,'add');else $('#pgFile').click()}
+function pgPickOne(){if(pgNative())Native.pickPhotos(1024,1,'one');else $('#pgOne').click()}
+let PGQ=Promise.resolve(),PGN=null;
+window.onPickStart=(tag,n)=>{PGN={tag,n,done:0,fail:0,err:''};$('#pgProg').classList.add('on');$('#pgPt').textContent=tr('Memuat foto')+' 0/'+n;$('#pgPi').style.width='0%'};
+window.onPickItem=(tag,i,b64)=>{PGQ=PGQ.then(()=>pgIngest(tag,b64))};
+window.onPickEnd=tag=>{PGQ=PGQ.then(()=>pgFinish(tag))};
+async function pgIngest(tag,b64){
+  const g=PGN;if(!g)return;
+  try{
+    if(!b64)throw new Error('tidak terbaca');
+    const img=new Image();img.src='data:image/jpeg;base64,'+b64;
+    await (img.decode?img.decode():new Promise((a,b)=>{img.onload=a;img.onerror=b}));
+    const it={b:img,w:img.naturalWidth,h:img.naturalHeight};
+    if(tag==='one'&&PG.sel>=0){PG.items.push(it);PG.order[PG.sel]=PG.items.length-1}
+    else{const idx=PG.items.length;PG.items.push(it);const s=PG.order.indexOf(-1);if(s>=0)PG.order[s]=idx;else PG.order.push(idx)}
+  }catch(e){g.fail++;g.err=(e&&e.message)||'gagal'}
+  g.done++;$('#pgPt').textContent=tr('Memuat foto')+' '+g.done+'/'+g.n;$('#pgPi').style.width=(g.done/g.n*100)+'%';
+  if(g.done%12===0){pgUi();pgDraw()}
+}
+function pgFinish(tag){
+  const g=PGN;PGN=null;$('#pgProg').classList.remove('on');
+  if(g&&g.fail)toast(g.fail+' '+tr('foto gagal dimuat')+(g.err?': '+g.err:''));
+  if(tag==='one'){PG.sel=-1;pgUi();pgDraw();return}
+  if(PG.auto)pgFit();else{pgUi();pgDraw()}
+}
+$('#pgAdd').onclick=pgPickAdd;
 $('#pgFile').onchange=e=>{const f=e.target.files;if(f&&f.length)pgAdd([...f]);e.target.value=''};
-$('#pgEmpty').onclick=()=>$('#pgFile').click();
+$('#pgEmpty').onclick=pgPickAdd;
 /* sentuh kotak: ketuk = pilih; tahan lalu tarik = tukar dua kotak saja */
 const pgHit=e=>{
   const r=$('#pgCv').getBoundingClientRect(),c=r.width/PG.cols;
@@ -3526,7 +3556,7 @@ function pgDragEnd(e){
   if(t.moved||!e||e.type!=='pointerup')return;
   /* ketukan biasa: pilih / batalkan pilihan / tukar dengan kotak terpilih */
   const i=t.i;pgEnsure();
-  if(PG.sel<0){if(!PG.items.length){$('#pgFile').click();return}PG.sel=i}
+  if(PG.sel<0){if(!PG.items.length){pgPickAdd();return}PG.sel=i}
   else if(PG.sel===i)PG.sel=-1;
   else{const v=PG.order[PG.sel];PG.order[PG.sel]=PG.order[i];PG.order[i]=v;PG.sel=-1}
   pgUi();pgDraw();
@@ -3539,7 +3569,7 @@ $('#pgSelBar').addEventListener('click',e=>{
   const b=e.target.closest('[data-a2]');if(!b||PG.sel<0)return;
   if(b.dataset.a2==='x'){PG.sel=-1}
   else if(b.dataset.a2==='c'){PG.order[PG.sel]=-1;PG.sel=-1}
-  else if(b.dataset.a2==='r'){$('#pgOne').click();return}
+  else if(b.dataset.a2==='r'){pgPickOne();return}
   pgUi();pgDraw();
 });
 $('#pgOne').onchange=async e=>{
