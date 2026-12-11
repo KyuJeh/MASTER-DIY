@@ -632,6 +632,23 @@ jobs:
                   }
 
                   @JavascriptInterface
+                  public void setBright(final float v) {
+                      runOnUiThread(() -> {
+                          android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+                          lp.screenBrightness = v;
+                          getWindow().setAttributes(lp);
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void keepOn(final boolean on) {
+                      runOnUiThread(() -> {
+                          if (on) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                          else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                      });
+                  }
+
+                  @JavascriptInterface
                   public void copyText(final String t) {
                       runOnUiThread(() -> {
                           ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
