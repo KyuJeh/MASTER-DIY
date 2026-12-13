@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,6 +27,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
+      - name: Isi versi
+        run: |
+          VER=1.0.${{ github.run_number }}
+          echo "VER=$VER" >> $GITHUB_ENV
+          sed -i "s/__VERSION__/$VER/g; s#__REPO__#${{ github.repository }}#g" index.html
 
       - name: Susun proyek Android
         run: |
@@ -849,6 +858,14 @@ jobs:
           PY
 
 
+      - name: Versi APK + kunci tetap
+        env:
+          KS: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          sed -i "s/versionCode 1\$/versionCode ${{ github.run_number }}/; s/versionName '1.0'/versionName '$VER'/" _apk/app/build.gradle
+          mkdir -p ~/.android
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > ~/.android/debug.keystore; else echo "::warning::KEYSTORE_B64 belum diisi, APK baru belum bisa menimpa versi lama"; fi
+
       - name: Build APK
         working-directory: _apk
         run: gradle assembleDebug --no-daemon
@@ -857,3 +874,10 @@ jobs:
         with:
           name: MASTER-DIY
           path: _apk/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Buat Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp _apk/app/build/outputs/apk/debug/app-debug.apk MASTER-DIY.apk
+          gh release create "v$VER" MASTER-DIY.apk --title "Versi $VER" --notes "Update $VER"
