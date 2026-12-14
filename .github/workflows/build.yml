@@ -30,7 +30,9 @@ jobs:
 
       - name: Isi versi
         run: |
-          VER=1.0.${{ github.run_number }}
+          APPV=$(sed -n "s/.*const APP_VER='\([0-9.]*\)'.*/\1/p" index.html | head -1)
+          if [ -z "$APPV" ]; then APPV=1.0; fi
+          VER=$APPV.${{ github.run_number }}
           echo "VER=$VER" >> $GITHUB_ENV
           sed -i "s/__VERSION__/$VER/g; s#__REPO__#${{ github.repository }}#g" index.html
 
@@ -771,10 +773,17 @@ jobs:
                   public void statusBar(final String hex, final boolean light) {
                       runOnUiThread(() -> {
                           try {
-                              getWindow().setStatusBarColor(Color.parseColor(hex));
+                              String hx = hex.trim();
+                              if (hx.length() == 4 && hx.startsWith("#")) {
+                                  hx = "#" + hx.charAt(1) + hx.charAt(1) + hx.charAt(2) + hx.charAt(2) + hx.charAt(3) + hx.charAt(3);
+                              }
+                              int col = Color.parseColor(hx);
+                              getWindow().setStatusBarColor(col);
+                              getWindow().setNavigationBarColor(col);
                               View d = getWindow().getDecorView();
                               int f = d.getSystemUiVisibility();
-                              d.setSystemUiVisibility(light ? (f | 0x2000) : (f & ~0x2000));
+                              int mk = 0x2000 | 0x10;
+                              d.setSystemUiVisibility(light ? (f | mk) : (f & ~mk));
                           } catch (Exception ex) { }
                       });
                   }
