@@ -47,6 +47,8 @@ jobs:
           if npm pack @zxing/library@0.21.3 >/dev/null 2>&1 && tar xzf ./*.tgz && cp package/umd/index.min.js $A/assets/zxing.min.js; then echo "zxing ok"; else curl -fsSL https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js -o $A/assets/zxing.min.js || echo "zxing gagal"; fi
           cd "$GITHUB_WORKSPACE"
           curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js -o $A/assets/exceljs.min.js || echo "exceljs: pakai CDN saat jalan"
+          curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js -o $A/assets/xlsx.full.min.js || echo "xlsx: pakai CDN saat jalan"
+          curl -fsSL "https://cdn.jsdelivr.net/npm/@fontsource-variable/nunito@5/files/nunito-latin-wght-normal.woff2" -o $A/assets/nunito.woff2 || echo "font Nunito gagal diunduh, pakai font bawaan"
 
           cat > $P/settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
@@ -81,12 +83,20 @@ jobs:
           dependencies {
               implementation 'androidx.appcompat:appcompat:1.6.1'
               implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+              implementation 'androidx.camera:camera-core:1.3.4'
+              implementation 'androidx.camera:camera-camera2:1.3.4'
+              implementation 'androidx.camera:camera-lifecycle:1.3.4'
+              implementation 'androidx.camera:camera-view:1.3.4'
+              implementation 'com.google.mlkit:barcode-scanning:17.3.0'
+              implementation 'com.google.mlkit:text-recognition:16.0.1'
           }
           EOF
           cat > $A/AndroidManifest.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.TRANSMIT_IR"/>
+              <uses-feature android:name="android.hardware.consumerir" android:required="false"/>
               <uses-permission android:name="android.permission.CAMERA"/>
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
               <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
@@ -361,6 +371,615 @@ jobs:
           }
           EOF2
 
+          cat > $A/java/com/gabs/masterdiy/QtaCam.java <<'EOF2'
+          package com.gabs.masterdiy;
+
+          import android.Manifest;
+          import android.annotation.SuppressLint;
+          import android.content.Context;
+          import android.content.pm.PackageManager;
+          import android.graphics.Color;
+          import android.graphics.Rect;
+          import android.media.AudioManager;
+          import android.media.ToneGenerator;
+          import android.os.Build;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.os.VibrationEffect;
+          import android.os.Vibrator;
+          import android.util.Base64;
+          import android.util.Size;
+          import android.view.KeyEvent;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import android.widget.FrameLayout;
+          import android.widget.Toast;
+
+          import androidx.annotation.OptIn;
+          import androidx.camera.core.Camera;
+          import androidx.camera.core.CameraSelector;
+          import androidx.camera.core.ExperimentalGetImage;
+          import androidx.camera.core.FocusMeteringAction;
+          import androidx.camera.core.ImageAnalysis;
+          import androidx.camera.core.ImageProxy;
+          import androidx.camera.core.MeteringPoint;
+          import androidx.camera.core.Preview;
+          import androidx.camera.core.resolutionselector.ResolutionSelector;
+          import androidx.camera.core.resolutionselector.ResolutionStrategy;
+          import androidx.camera.lifecycle.ProcessCameraProvider;
+          import androidx.camera.view.PreviewView;
+          import androidx.core.content.ContextCompat;
+
+          import com.google.common.util.concurrent.ListenableFuture;
+          import com.google.mlkit.vision.barcode.BarcodeScanner;
+          import com.google.mlkit.vision.barcode.BarcodeScannerOptions;
+          import com.google.mlkit.vision.barcode.BarcodeScanning;
+          import com.google.mlkit.vision.barcode.common.Barcode;
+          import com.google.mlkit.vision.common.InputImage;
+          import com.google.mlkit.vision.text.Text;
+          import com.google.mlkit.vision.text.TextRecognition;
+          import com.google.mlkit.vision.text.TextRecognizer;
+          import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+
+          import org.json.JSONObject;
+
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+
+          /** Kamera scanner native (CameraX + ML Kit) untuk aplikasi QTA. Dipanggil lewat window.AndroidBridge. */
+          public class QtaCam {
+
+              private final MainActivity act;
+              private final FrameLayout root;
+              private final WebView web;
+
+              private PreviewView previewView;
+              private Camera camera;
+              private ProcessCameraProvider provider;
+              private int rx = 0, ry = 0, rw = 10, rh = 10;
+              private final Handler main = new Handler(Looper.getMainLooper());
+              private final ExecutorService exec = Executors.newSingleThreadExecutor();
+              private ToneGenerator tone;
+              private Runnable timeoutTask;
+              private TextRecognizer recognizer;
+              private BarcodeScanner scanner;
+
+              private volatile boolean cameraOn = false;
+              private volatile boolean scanning = false;
+              private volatile boolean processing = false;
+              private volatile boolean verify = true;
+              private volatile String lastUnconfirmed = null;
+              private volatile boolean addrMode = false;
+              private volatile String addrLast = null;
+              private static final String[] ZONES = {"AG", "AW", "BG", "BW", "CG", "CW"};
+              private static final java.util.regex.Pattern ADDR_RE = java.util.regex.Pattern.compile(
+                      "(?<![A-Z0-9])([A-Z0-9]{2})([0-9OILSB]{2})[-\u2013\u2014_.:]([0-9OILSB]{2})(?![0-9A-Z])");
+
+              public QtaCam(MainActivity act, FrameLayout root, WebView web) {
+                  this.act = act;
+                  this.root = root;
+                  this.web = web;
+              }
+
+              public Object bridge() {
+                  return new Bridge();
+              }
+
+              private TextRecognizer getRecognizer() {
+                  if (recognizer == null) recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+                  return recognizer;
+              }
+
+              private BarcodeScanner getScanner() {
+                  if (scanner == null) {
+                      BarcodeScannerOptions o = new BarcodeScannerOptions.Builder()
+                              .setBarcodeFormats(
+                                      Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8,
+                                      Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E,
+                                      Barcode.FORMAT_CODE_128, Barcode.FORMAT_CODE_39,
+                                      Barcode.FORMAT_CODE_93, Barcode.FORMAT_CODABAR,
+                                      Barcode.FORMAT_ITF, Barcode.FORMAT_QR_CODE,
+                                      Barcode.FORMAT_DATA_MATRIX, Barcode.FORMAT_PDF417,
+                                      Barcode.FORMAT_AZTEC)
+                              .build();
+                      scanner = BarcodeScanning.getClient(o);
+                  }
+                  return scanner;
+              }
+
+              public class Bridge {
+                  @JavascriptInterface
+                  public void openCamera(final double x, final double y, final double w, final double h) {
+                      act.runOnUiThread(() -> {
+                          setRect(x, y, w, h);
+                          if (act.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                              showCamera();
+                          } else {
+                              act.requestPermissions(new String[]{Manifest.permission.CAMERA}, 11);
+                          }
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void moveCamera(final double x, final double y, final double w, final double h) {
+                      act.runOnUiThread(() -> {
+                          setRect(x, y, w, h);
+                          applyRect();
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void closeCamera() {
+                      act.runOnUiThread(() -> hideCamera());
+                  }
+
+                  @JavascriptInterface
+                  public void setVerify(boolean on) {
+                      verify = on;
+                  }
+
+                  @JavascriptInterface
+                  public void setAddrMode(boolean on) {
+                      addrMode = on;
+                      addrLast = null;
+                  }
+
+                  @JavascriptInterface
+                  public void beep(final boolean ok) {
+                      act.runOnUiThread(() -> beepNative(ok));
+                  }
+
+                  @JavascriptInterface
+                  public void setBars(final String hex, final boolean light) {
+                      act.runOnUiThread(() -> applyBars(hex, light));
+                  }
+
+                  @JavascriptInterface
+                  public String saveFile(final String name, final String mime, final String b64) {
+                      try {
+                          byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+                          act.writeToDownloads(name, bytes, mime);
+                          act.runOnUiThread(() ->
+                                  Toast.makeText(act, "Tersimpan di Download: " + name, Toast.LENGTH_LONG).show());
+                          return "OK";
+                      } catch (Exception e) {
+                          return "ERR:" + e.getMessage();
+                      }
+                  }
+              }
+
+              private void js(final String code) {
+                  act.runOnUiThread(() -> web.evaluateJavascript(code, null));
+              }
+
+              @SuppressWarnings("deprecation")
+              private void applyBars(String hex, boolean light) {
+                  try {
+                      int c = Color.parseColor(hex.trim());
+                      act.getWindow().setStatusBarColor(c);
+                      act.getWindow().setNavigationBarColor(c);
+                      View d = act.getWindow().getDecorView();
+                      int f = d.getSystemUiVisibility();
+                      int mk = 0x2000 | 0x10;
+                      d.setSystemUiVisibility(light ? (f | mk) : (f & ~mk));
+                  } catch (Exception e) {
+                  }
+              }
+
+              // posisi jendela kamera (koordinat CSS dari halaman -> piksel)
+              private void setRect(double x, double y, double w, double h) {
+                  float d = act.getResources().getDisplayMetrics().density;
+                  rx = Math.round((float) (x * d));
+                  ry = Math.round((float) (y * d));
+                  rw = Math.max(10, Math.round((float) (w * d)));
+                  rh = Math.max(10, Math.round((float) (h * d)));
+              }
+
+              private void applyRect() {
+                  PreviewView pv = previewView;
+                  if (pv == null) return;
+                  FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(rw, rh);
+                  lp.leftMargin = rx;
+                  lp.topMargin = ry;
+                  pv.setLayoutParams(lp);
+              }
+
+              @SuppressLint("ClickableViewAccessibility")
+              private void showCamera() {
+                  if (previewView == null) {
+                      PreviewView pv = new PreviewView(act);
+                      pv.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
+                      pv.setScaleType(PreviewView.ScaleType.FILL_CENTER);
+                      pv.setBackgroundColor(Color.BLACK);
+                      pv.setOnTouchListener((v, e) -> {
+                          if (e.getAction() == MotionEvent.ACTION_UP) onTapPreview(e.getX(), e.getY());
+                          return true;
+                      });
+                      previewView = pv;
+                      FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(rw, rh);
+                      lp.leftMargin = rx;
+                      lp.topMargin = ry;
+                      root.addView(pv, lp);
+                  }
+                  applyRect();
+                  cameraOn = true;
+                  bindCamera();
+              }
+
+              private void bindCamera() {
+                  if (camera != null) return;
+                  final ListenableFuture<ProcessCameraProvider> future = ProcessCameraProvider.getInstance(act);
+                  future.addListener(() -> {
+                      try {
+                          ProcessCameraProvider p = future.get();
+                          provider = p;
+                          PreviewView pv = previewView;
+                          if (pv == null || !cameraOn) return;
+                          Preview preview = new Preview.Builder().build();
+                          preview.setSurfaceProvider(pv.getSurfaceProvider());
+                          ResolutionSelector sel = new ResolutionSelector.Builder()
+                                  .setResolutionStrategy(new ResolutionStrategy(new Size(1920, 1080),
+                                          ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                                  .build();
+                          ImageAnalysis analysis = new ImageAnalysis.Builder()
+                                  .setResolutionSelector(sel)
+                                  .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                                  .build();
+                          analysis.setAnalyzer(exec, proxy -> analyze(proxy));
+                          p.unbindAll();
+                          camera = p.bindToLifecycle(act, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis);
+                      } catch (Exception e) {
+                          js("window.onCamError&&window.onCamError('Kamera gagal dibuka')");
+                      }
+                  }, ContextCompat.getMainExecutor(act));
+              }
+
+              public void hideCamera() {
+                  scanning = false;
+                  cancelTimeout();
+                  setTorch(false);
+                  cameraOn = false;
+                  try {
+                      if (provider != null) provider.unbindAll();
+                  } catch (Exception e) {
+                  }
+                  camera = null;
+                  if (previewView != null) root.removeView(previewView);
+                  previewView = null;
+              }
+
+              // membaca barcode (hanya saat mode scan aktif)
+              @OptIn(markerClass = ExperimentalGetImage.class)
+              private void analyze(final ImageProxy proxy) {
+                  if (!scanning || processing) {
+                      proxy.close();
+                      return;
+                  }
+                  android.media.Image media = proxy.getImage();
+                  if (media == null) {
+                      proxy.close();
+                      return;
+                  }
+                  processing = true;
+                  int rot = proxy.getImageInfo().getRotationDegrees();
+                  final int iw = (rot == 90 || rot == 270) ? proxy.getHeight() : proxy.getWidth();
+                  final int ih = (rot == 90 || rot == 270) ? proxy.getWidth() : proxy.getHeight();
+                  final InputImage img = InputImage.fromMediaImage(media, rot);
+                  if (addrMode) {
+                      // Mode ALAMAT: abaikan barcode, baca tulisan alamat di label (mis. CG01-06)
+                      getRecognizer().process(img)
+                              .addOnSuccessListener(t -> {
+                                  String a = findAddr(t);
+                                  if (a == null) {
+                                      addrLast = null;
+                                  } else if (a.equals(addrLast)) {
+                                      onRead(a);
+                                  } else {
+                                      addrLast = a;
+                                  }
+                              })
+                              .addOnCompleteListener(t -> done(proxy));
+                      return;
+                  }
+                  getScanner().process(img)
+                          .addOnSuccessListener(list -> {
+                              // pilih barcode yang paling dekat ke tengah bingkai
+                              Barcode best = null;
+                              float bd = Float.MAX_VALUE;
+                              for (Barcode b : list) {
+                                  String raw = b.getRawValue();
+                                  if (cleanValue(raw == null ? "" : raw).isEmpty()) continue;
+                                  Rect r = b.getBoundingBox();
+                                  float d = 0f;
+                                  if (r != null) {
+                                      float dx = r.centerX() - iw / 2f;
+                                      float dy = r.centerY() - ih / 2f;
+                                      d = dx * dx + dy * dy;
+                                  }
+                                  if (best == null || d < bd) {
+                                      best = b;
+                                      bd = d;
+                                  }
+                              }
+                              if (best == null) {
+                                  done(proxy);
+                                  return;
+                              }
+                              final String v = cleanValue(best.getRawValue() == null ? "" : best.getRawValue());
+                              if (!verify || !allDigits(v)) {
+                                  onRead(v);
+                                  done(proxy);
+                              } else {
+                                  // SKU angka: hanya diterima jika angkanya juga tercetak & terlihat di kamera
+                                  getRecognizer().process(img)
+                                          .addOnSuccessListener(t -> {
+                                              if (confirmed(t, v)) onRead(v);
+                                              else lastUnconfirmed = v;
+                                          })
+                                          .addOnCompleteListener(t -> done(proxy));
+                              }
+                          })
+                          .addOnFailureListener(e -> done(proxy));
+              }
+
+              private String findAddr(Text t) {
+                  for (Text.TextBlock b : t.getTextBlocks()) {
+                      for (Text.Line l : b.getLines()) {
+                          String s = l.getText().toUpperCase(java.util.Locale.US).replaceAll("\\s+", "");
+                          java.util.regex.Matcher m = ADDR_RE.matcher(s);
+                          while (m.find()) {
+                              String z = fixZone(m.group(1));
+                              if (z == null) continue;
+                              return z + fixDigits(m.group(2)) + "-" + fixDigits(m.group(3));
+                          }
+                      }
+                  }
+                  return null;
+              }
+
+              private static String fixZone(String z) {
+                  char a = z.charAt(0), c = z.charAt(1);
+                  if (a == '8') a = 'B';
+                  if (a == '4') a = 'A';
+                  if (c == '6') c = 'G';
+                  String r = "" + a + c;
+                  for (String k : ZONES) if (k.equals(r)) return r;
+                  return null;
+              }
+
+              private static String fixDigits(String d) {
+                  return d.replace('O', '0').replace('I', '1').replace('L', '1').replace('S', '5').replace('B', '8');
+              }
+
+              private void done(ImageProxy proxy) {
+                  processing = false;
+                  proxy.close();
+              }
+
+              private static boolean allDigits(String s) {
+                  if (s.isEmpty()) return false;
+                  for (int i = 0; i < s.length(); i++) {
+                      if (!Character.isDigit(s.charAt(i))) return false;
+                  }
+                  return true;
+              }
+
+              // Buang awalan simbologi (mis. ]C1 pada Code 128) dan karakter kontrol
+              private static String cleanValue(String raw) {
+                  String s = raw.replaceAll("[\\x00-\\x1f]", "");
+                  s = s.replaceAll("^\\][A-Za-z][0-9A-Za-z]", "");
+                  return s.trim();
+              }
+
+              private static String digitsOf(String s) {
+                  StringBuilder sb = new StringBuilder();
+                  for (int i = 0; i < s.length(); i++) {
+                      char ch = s.charAt(i);
+                      if (Character.isDigit(ch)) sb.append(ch);
+                      else if (ch == 'O' || ch == 'o') sb.append('0');
+                      else if (ch == 'I' || ch == 'l') sb.append('1');
+                  }
+                  return sb.toString();
+              }
+
+              private boolean confirmed(Text t, String v) {
+                  for (Text.TextBlock b : t.getTextBlocks()) {
+                      if (digitsOf(b.getText()).contains(v)) return true;
+                      for (Text.Line l : b.getLines()) {
+                          if (digitsOf(l.getText()).contains(v)) return true;
+                      }
+                  }
+                  return false;
+              }
+
+              private void onRead(String v) {
+                  if (!scanning) return;
+                  scanning = false;
+                  cancelTimeout();
+                  setTorchAsync(false);
+                  js("window.onNativeScan&&window.onNativeScan(" + JSONObject.quote(v) + ")");
+              }
+
+              private void setTorchAsync(final boolean on) {
+                  act.runOnUiThread(() -> setTorch(on));
+              }
+
+              private void setTorch(boolean on) {
+                  try {
+                      Camera c = camera;
+                      if (c == null) return;
+                      if (c.getCameraInfo().hasFlashUnit()) c.getCameraControl().enableTorch(on);
+                  } catch (Exception e) {
+                  }
+              }
+
+              private void beginScan(boolean torch, long timeoutMs) {
+                  if (!cameraOn || camera == null) return;
+                  if (scanning) {
+                      if (torch) {
+                          setTorch(true);
+                          cancelTimeout();
+                      }
+                      return;
+                  }
+                  scanning = true;
+                  lastUnconfirmed = null;
+                  addrLast = null;
+                  setTorch(torch);
+                  cancelTimeout();
+                  if (timeoutMs > 0) postTimeout(timeoutMs);
+                  js("window.onScanState&&window.onScanState()");
+              }
+
+              private void finishScan(boolean fail) {
+                  if (!scanning) return;
+                  scanning = false;
+                  cancelTimeout();
+                  setTorch(false);
+                  if (fail) js("window.onScanFail&&window.onScanFail(" + JSONObject.quote(lastUnconfirmed == null ? "" : lastUnconfirmed) + ")");
+              }
+
+              private void postTimeout(long ms) {
+                  cancelTimeout();
+                  Runnable r = () -> finishScan(true);
+                  timeoutTask = r;
+                  main.postDelayed(r, ms);
+              }
+
+              private void cancelTimeout() {
+                  Runnable r = timeoutTask;
+                  if (r != null) main.removeCallbacks(r);
+                  timeoutTask = null;
+              }
+
+              // Ketuk jendela kamera: fokus ke titik itu + scan (tanpa flash) selama 5 detik
+              private void onTapPreview(float x, float y) {
+                  PreviewView pv = previewView;
+                  Camera c = camera;
+                  if (pv == null || c == null) return;
+                  try {
+                      MeteringPoint pt = pv.getMeteringPointFactory().createPoint(x, y);
+                      c.getCameraControl().startFocusAndMetering(new FocusMeteringAction.Builder(pt).build());
+                  } catch (Exception e) {
+                  }
+                  beginScan(false, 5000);
+              }
+
+              private void beepNative(boolean ok) {
+                  try {
+                      if (tone == null) tone = new ToneGenerator(AudioManager.STREAM_MUSIC, 100);
+                      tone.startTone(ok ? ToneGenerator.TONE_PROP_BEEP : ToneGenerator.TONE_PROP_NACK, ok ? 200 : 350);
+                  } catch (Exception e) {
+                  }
+                  buzz(ok);
+              }
+
+              // Getar: sekali pendek = berhasil, dua kali = gagal
+              @SuppressWarnings("deprecation")
+              private void buzz(boolean ok) {
+                  try {
+                      Vibrator v = (Vibrator) act.getSystemService(Context.VIBRATOR_SERVICE);
+                      if (v == null || !v.hasVibrator()) return;
+                      if (Build.VERSION.SDK_INT >= 26) {
+                          VibrationEffect fx = ok
+                                  ? VibrationEffect.createOneShot(35, VibrationEffect.DEFAULT_AMPLITUDE)
+                                  : VibrationEffect.createWaveform(new long[]{0, 70, 60, 70}, -1);
+                          v.vibrate(fx);
+                      } else if (ok) {
+                          v.vibrate(35);
+                      } else {
+                          v.vibrate(new long[]{0, 70, 60, 70}, -1);
+                      }
+                  } catch (Exception e) {
+                  }
+              }
+
+              public void onPermission(boolean granted) {
+                  if (granted) showCamera();
+                  else js("window.onCamError&&window.onCamError('Izin kamera ditolak')");
+              }
+
+              // Tombol volume bawah (saat kamera aktif):
+              //   ditahan = flash menyala + mode baca; dilepas sebelum terbaca = gagal
+              //   ditekan singkat = mode baca (flash menyala) selama 3,5 detik
+              public boolean onKey(KeyEvent event) {
+                  if (cameraOn && event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN) {
+                      if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                          if (event.getRepeatCount() == 0) beginScan(true, 0);
+                      } else if (event.getAction() == KeyEvent.ACTION_UP) {
+                          long dur = event.getEventTime() - event.getDownTime();
+                          if (scanning && dur < 450) postTimeout(3500);
+                          else finishScan(true);
+                      }
+                      return true;
+                  }
+                  return false;
+              }
+
+              public void destroy() {
+                  try {
+                      if (tone != null) tone.release();
+                  } catch (Exception e) {
+                  }
+                  exec.shutdown();
+              }
+          }
+          EOF2
+
+          cat > $A/java/com/gabs/masterdiy/IrBridge.java <<'EOF2'
+          package com.gabs.masterdiy;
+
+          import android.app.Activity;
+          import android.content.Context;
+          import android.hardware.ConsumerIrManager;
+          import android.os.Vibrator;
+          import android.webkit.JavascriptInterface;
+          import java.io.ByteArrayOutputStream;
+          import java.io.InputStream;
+
+          public class IrBridge {
+              final Activity a;
+              ConsumerIrManager ir;
+              Vibrator vb;
+
+              public IrBridge(Activity a) {
+                  this.a = a;
+                  ir = (ConsumerIrManager) a.getSystemService(Context.CONSUMER_IR_SERVICE);
+                  vb = (Vibrator) a.getSystemService(Context.VIBRATOR_SERVICE);
+              }
+
+              @JavascriptInterface public boolean has() {
+                  try { return ir != null && ir.hasIrEmitter(); } catch (Exception e) { return false; }
+              }
+
+              @JavascriptInterface public void send(int f, String p) {
+                  try {
+                      String[] t = p.split(",");
+                      int[] x = new int[t.length];
+                      for (int i = 0; i < t.length; i++) x[i] = Integer.parseInt(t[i].trim());
+                      ir.transmit(f, x);
+                  } catch (Exception e) {}
+              }
+
+              @JavascriptInterface public void vib() {
+                  try { vb.vibrate(20); } catch (Exception e) {}
+              }
+
+              @JavascriptInterface public String read(String path) {
+                  try {
+                      InputStream in = a.getAssets().open(path);
+                      ByteArrayOutputStream o = new ByteArrayOutputStream();
+                      byte[] b = new byte[8192];
+                      int n;
+                      while ((n = in.read(b)) > 0) o.write(b, 0, n);
+                      in.close();
+                      return o.toString("UTF-8");
+                  } catch (Exception e) { return ""; }
+              }
+          }
+          EOF2
           cat > $A/java/com/gabs/masterdiy/MainActivity.java <<'EOF'
           package com.gabs.masterdiy;
 
@@ -386,6 +1005,7 @@ jobs:
           import android.graphics.Color;
           import android.view.KeyEvent;
           import android.view.View;
+          import android.widget.FrameLayout;
           import android.webkit.WebChromeClient;
           import android.webkit.ValueCallback;
           import androidx.activity.result.contract.ActivityResultContracts;
@@ -413,6 +1033,7 @@ jobs:
                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
               private WebView web;
+              private QtaCam qta;
 
               private final ActivityResultLauncher<ScanOptions> scanner =
                       registerForActivityResult(new ScanContract(), result -> {
@@ -510,6 +1131,10 @@ jobs:
               @Override
               public void onRequestPermissionsResult(int code, String[] p, int[] r) {
                   super.onRequestPermissionsResult(code, p, r);
+                  if (code == 11) {
+                      if (qta != null) qta.onPermission(r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED);
+                      return;
+                  }
                   if (code == 7 && pendingPerm != null) {
                       if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) pendingPerm.grant(pendingPerm.getResources());
                       else pendingPerm.deny();
@@ -519,6 +1144,7 @@ jobs:
 
               @Override
               public boolean dispatchKeyEvent(KeyEvent e) {
+                  if (qta != null && qta.onKey(e)) return true;
                   if (volCap && e.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN) {
                       if (e.getAction() == KeyEvent.ACTION_DOWN) {
                           if (e.getRepeatCount() == 0) web.post(() -> web.evaluateJavascript("window.onVol&&onVol(true)", null));
@@ -528,6 +1154,19 @@ jobs:
                       return true;
                   }
                   return super.dispatchKeyEvent(e);
+              }
+
+              @Override
+              protected void onPause() {
+                  super.onPause();
+                  if (qta != null) qta.hideCamera();
+                  if (web != null) web.evaluateJavascript("(function(){try{var f=document.getElementById('qf');var w=f&&f.contentWindow;if(w&&w.stopCam)w.stopCam()}catch(e){}})()", null);
+              }
+
+              @Override
+              protected void onDestroy() {
+                  super.onDestroy();
+                  if (qta != null) qta.destroy();
               }
 
               private ValueCallback<Uri[]> filePathCb;
@@ -552,7 +1191,10 @@ jobs:
                   }
 
                   web = new WebView(this);
-                  setContentView(web);
+                  FrameLayout root = new FrameLayout(this);
+                  root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+                  setContentView(root);
+                  qta = new QtaCam(this, root, web);
 
                   WebSettings s = web.getSettings();
                   s.setJavaScriptEnabled(true);
@@ -598,6 +1240,8 @@ jobs:
                   });
                   web.addJavascriptInterface(new Bridge(), "Android");
                   web.addJavascriptInterface(new NativeBridge(), "Native");
+                  web.addJavascriptInterface(new IrBridge(this), "IrNative");
+                  web.addJavascriptInterface(qta.bridge(), "AndroidBridge");
                   web.loadUrl("file:///android_asset/index.html");
               }
 
@@ -606,7 +1250,7 @@ jobs:
                   return writeToDownloads(name, bytes, MIME);
               }
 
-              private Uri writeToDownloads(String name, byte[] bytes, String mime) throws Exception {
+              Uri writeToDownloads(String name, byte[] bytes, String mime) throws Exception {
                   if (Build.VERSION.SDK_INT >= 29) {
                       ContentValues v = new ContentValues();
                       v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
@@ -866,6 +1510,74 @@ jobs:
               im.resize((s,s),Image.LANCZOS).save(o+'/ic_launcher.png')
           PY
 
+
+      - name: Database remote IR
+        run: |
+          set -e
+          A=$GITHUB_WORKSPACE/_apk/app/src/main/assets
+          mkdir -p $A/ir
+          cat > /tmp/irdb.py <<'PY'
+          import os, re, json, hashlib, sys
+          R = sys.argv[1]; O = sys.argv[2]
+          LE = lambda s: int.from_bytes(bytes(int(x, 16) for x in s.split()), 'little')
+          PROTO = {'NEC', 'NECext', 'Samsung32', 'SIRC', 'SIRC15', 'SIRC20', 'RC5', 'RC5X', 'RC6'}
+          def parse(path):
+              out, cur = {}, {}
+              def flush():
+                  n = cur.get('name')
+                  if not n or n in out: return
+                  try:
+                      if cur.get('type') == 'parsed' and cur.get('protocol') in PROTO:
+                          out[n] = [cur['protocol'], LE(cur['address']), LE(cur['command'])]
+                      elif cur.get('type') == 'raw':
+                          t = [int(x) for x in cur['data'].split()]
+                          if 4 <= len(t) <= 1400:
+                              out[n] = ['RAW', int(cur.get('frequency', 38000)), ' '.join(str(max(10, round(x / 10) * 10)) for x in t)]
+                  except Exception:
+                      pass
+              for ln in open(path, encoding='utf-8', errors='ignore'):
+                  ln = ln.strip()
+                  if ln.startswith('#') or not ln:
+                      flush(); cur.clear(); continue
+                  if ':' in ln:
+                      k, v = ln.split(':', 1); cur[k.strip()] = v.strip()
+              flush()
+              return out
+          slug = lambda x: re.sub(r'[^a-z0-9]+', '_', x.lower()).strip('_') or 'x'
+          D = {}
+          for dp, dn, fn in os.walk(R):
+              dn[:] = [d for d in dn if not d.startswith('.')]
+              for f in fn:
+                  if not f.endswith('.ir'): continue
+                  p = os.path.relpath(os.path.join(dp, f), R).split(os.sep)
+                  if p[0] == '_Converted_': p = p[1:]
+                  if len(p) < 2 or p[0].startswith('_'): continue
+                  cat = p[0]; brand = p[1] if len(p) >= 3 else 'Lainnya'
+                  b = parse(os.path.join(dp, f))
+                  if b: D.setdefault(cat, {}).setdefault(brand, []).append([os.path.splitext(f)[0].replace('_', ' '), b])
+          idx = {'cats': []}; tot = 0
+          for cat in sorted(D):
+              cs = slug(cat); os.makedirs(os.path.join(O, cs), exist_ok=True); bl = []
+              for brand in sorted(D[cat], key=str.lower):
+                  seen, ms = set(), []
+                  for m in sorted(D[cat][brand], key=lambda m: -len(m[1])):
+                      h = hashlib.md5(json.dumps(m[1], sort_keys=True).encode()).hexdigest()
+                      if h in seen: continue
+                      seen.add(h); ms.append(m)
+                      if len(ms) >= 60: break
+                  bs = slug(brand)
+                  json.dump(ms, open(os.path.join(O, cs, bs + '.json'), 'w'), separators=(',', ':'))
+                  bl.append([brand.replace('_', ' '), bs, len(ms)]); tot += len(ms)
+              idx['cats'].append({'id': cs, 'name': cat, 'brands': bl})
+          json.dump(idx, open(os.path.join(O, 'index.json'), 'w'), separators=(',', ':'))
+          print('kategori', len(idx['cats']), 'remote', tot)
+          PY
+          if git clone --depth 1 https://github.com/Lucaslhm/Flipper-IRDB /tmp/irdb >/dev/null 2>&1; then
+            python3 /tmp/irdb.py /tmp/irdb $A/ir
+          else
+            echo '{"cats":[]}' > $A/ir/index.json
+            echo "::warning::Database remote IR gagal diunduh, menu Remote kosong"
+          fi
 
       - name: Versi APK + kunci tetap
         env:
