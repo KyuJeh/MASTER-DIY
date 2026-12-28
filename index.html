@@ -2758,7 +2758,7 @@ function anomalies(){
   return {list,hasPC};
 }
 function anCard(x,t){
-  if(t===2){const r=x.p;return '<div class="dki go" data-go="'+esc(x.sku)+'"><div class="dkt"><b>'+esc(x.sku)+'</b></div>'+(r[7]?'<div class="dkn">'+esc(r[7])+'</div>':'')+'<div class="dkm"><span class="kc">'+esc(r[5])+'</span>'+qyS(r)+'<span>'+esc(r[1]||'-')+'</span></div></div>'}
+  if(t===2){const r=x.p;return '<div class="dki go" data-go="'+esc(x.sku)+'"><div class="dkt"><b>'+esc(x.sku)+'</b></div>'+(r[7]?'<div class="dkn">'+esc(r[7])+'</div>':'')+'<div class="dkm"><span class="kc">'+esc(r[5])+'</span><span>QTY '+fmtN(Number(r[3])||0)+'</span><span>'+esc(r[1]||'-')+'</span></div></div>'}
   return '<div class="dki go" data-go="'+esc(x.sku)+'"><div class="dkt"><b>'+esc(x.sku)+'</b></div>'+(x.rs[0][2]?'<div class="dkn">'+esc(x.rs[0][2])+'</div>':'')+(t===3?'<div class="dkm"><span class="tg nk">'+esc(tr('Belum ada nomor keep di tarikan'))+'</span></div>':'')+(t===0?'<div class="dkm">'+(x.badSku?'<span class="tg nk">'+esc(tr('SKU mengandung huruf'))+'</span>':'')+(x.bad&&x.bad.size?'<span class="tg nk">'+esc(tr('Format nomor box salah'))+'</span>':'')+(x.qt?[...x.qt].map(k=>'<span class="tg nk">'+esc(tr(k==='neg'?'QTY minus':k==='big'?'QTY lebih dari 1100':'QTY mengandung huruf'))+'</span>').join(''):'')+'</div>':'')+x.rs.map(r=>'<div class="dkm"><span class="kc'+(x.bad&&x.bad.has(r[0])?' bad':'')+'">'+esc(r[0])+'</span>'+qyS(r)+'<span>'+esc(r[4]||'-')+'</span></div>').join('')+(t===1?'<div class="dkm"><span>Cek SKU:</span><span class="kc">'+esc(x.pk||'-')+'</span></div>':'')+'</div>';
 }
 function anRender(){
@@ -4064,8 +4064,9 @@ pgEnsure();pgUi();pgDraw();
 
 /* ===== Versi + riwayat perubahan ===== */
 Object.assign(EN,{'Riwayat perubahan':'Change log','Terbaru':'Latest'});
-const APP_VER='2.8';
+const APP_VER='2.9';
 const CHANGELOG=[
+  {v:'2.9',items:['Anomali Belum hapus: QTY kini menampilkan jumlah barang, bukan nomor keep']},
   {v:'2.8',items:['Update wajib: jika ada versi baru, aplikasi terkunci sampai diperbarui']},
   {v:'2.7',items:['Perbaikan kedip saat pindah aplikasi dan saat membuka kolom link data keep pada tema bergambar','Arah putar tombol update Data Keep diperbaiki','Upload Tarikan Data dan link data keep hanya di beranda, Price Checker, dan Data Keep','Money Counter: tambah atau hapus pecahan']},
   {v:'2.6',items:['Pesan data kosong sekarang berada di tengah layar']},
