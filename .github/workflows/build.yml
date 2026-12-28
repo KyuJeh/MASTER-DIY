@@ -1690,4 +1690,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp _apk/app/build/outputs/apk/debug/app-debug.apk MASTER-DIY.apk
-          gh release create "v$VER" MASTER-DIY.apk --title "Versi $VER" --notes "Update $VER"
+          printf '{"v":"%s"}' "$VER" > version.json
+          gh release create "v$VER" MASTER-DIY.apk version.json --title "Versi $VER" --notes "Update $VER"
