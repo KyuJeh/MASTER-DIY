@@ -113,6 +113,7 @@ jobs:
                   android:theme="@style/AppTheme">
                   <activity
                       android:name=".MainActivity"
+                      android:launchMode="singleTop"
                       android:exported="true"
                       android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode"
                       android:windowSoftInputMode="adjustResize">
@@ -137,13 +138,100 @@ jobs:
               </application>
           </manifest>
           EOF
+          mkdir -p $A/res/values-night
+          cat > $A/res/values/colors.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="c_f6f2e6">#f6f2e6</color>
+              <color name="c_000000">#000000</color>
+              <color name="c_eef4fb">#eef4fb</color>
+              <color name="c_e9f6f8">#e9f6f8</color>
+              <color name="c_020d14">#020d14</color>
+              <color name="c_f3effb">#f3effb</color>
+              <color name="c_05020f">#05020f</color>
+              <color name="c_eef5ee">#eef5ee</color>
+              <color name="c_020a05">#020a05</color>
+              <color name="boot_bg">#f6f2e6</color>
+              <bool name="boot_light">true</bool>
+          </resources>
+          EOF
+          cat > $A/res/values-night/colors.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="boot_bg">#000000</color>
+              <bool name="boot_light">false</bool>
+          </resources>
+          EOF
           cat > $A/res/values/styles.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
-                  <item name="android:statusBarColor">#F8F5EC</item>
+                  <item name="android:statusBarColor">@color/boot_bg</item>
+                  <item name="android:windowLightStatusBar">@bool/boot_light</item>
+                  <item name="android:windowBackground">@color/boot_bg</item>
+              </style>
+              <style name="Splash_f6f2e6" parent="AppTheme">
+                  <item name="android:windowBackground">@color/c_f6f2e6</item>
+                  <item name="android:windowSplashScreenBackground">@color/c_f6f2e6</item>
+                  <item name="android:statusBarColor">@color/c_f6f2e6</item>
+                  <item name="android:navigationBarColor">@color/c_f6f2e6</item>
                   <item name="android:windowLightStatusBar">true</item>
-                  <item name="android:windowBackground">@android:color/white</item>
+              </style>
+              <style name="Splash_000000" parent="AppTheme">
+                  <item name="android:windowBackground">@color/c_000000</item>
+                  <item name="android:windowSplashScreenBackground">@color/c_000000</item>
+                  <item name="android:statusBarColor">@color/c_000000</item>
+                  <item name="android:navigationBarColor">@color/c_000000</item>
+                  <item name="android:windowLightStatusBar">false</item>
+              </style>
+              <style name="Splash_eef4fb" parent="AppTheme">
+                  <item name="android:windowBackground">@color/c_eef4fb</item>
+                  <item name="android:windowSplashScreenBackground">@color/c_eef4fb</item>
+                  <item name="android:statusBarColor">@color/c_eef4fb</item>
+                  <item name="android:navigationBarColor">@color/c_eef4fb</item>
+                  <item name="android:windowLightStatusBar">true</item>
+              </style>
+              <style name="Splash_e9f6f8" parent="AppTheme">
+                  <item name="android:windowBackground">@color/c_e9f6f8</item>
+                  <item name="android:windowSplashScreenBackground">@color/c_e9f6f8</item>
+                  <item name="android:statusBarColor">@color/c_e9f6f8</item>
+                  <item name="android:navigationBarColor">@color/c_e9f6f8</item>
+                  <item name="android:windowLightStatusBar">true</item>
+              </style>
+              <style name="Splash_020d14" parent="AppTheme">
+                  <item name="android:windowBackground">@color/c_020d14</item>
+                  <item name="android:windowSplashScreenBackground">@color/c_020d14</item>
+                  <item name="android:statusBarColor">@color/c_020d14</item>
+                  <item name="android:navigationBarColor">@color/c_020d14</item>
+                  <item name="android:windowLightStatusBar">false</item>
+              </style>
+              <style name="Splash_f3effb" parent="AppTheme">
+                  <item name="android:windowBackground">@color/c_f3effb</item>
+                  <item name="android:windowSplashScreenBackground">@color/c_f3effb</item>
+                  <item name="android:statusBarColor">@color/c_f3effb</item>
+                  <item name="android:navigationBarColor">@color/c_f3effb</item>
+                  <item name="android:windowLightStatusBar">true</item>
+              </style>
+              <style name="Splash_05020f" parent="AppTheme">
+                  <item name="android:windowBackground">@color/c_05020f</item>
+                  <item name="android:windowSplashScreenBackground">@color/c_05020f</item>
+                  <item name="android:statusBarColor">@color/c_05020f</item>
+                  <item name="android:navigationBarColor">@color/c_05020f</item>
+                  <item name="android:windowLightStatusBar">false</item>
+              </style>
+              <style name="Splash_eef5ee" parent="AppTheme">
+                  <item name="android:windowBackground">@color/c_eef5ee</item>
+                  <item name="android:windowSplashScreenBackground">@color/c_eef5ee</item>
+                  <item name="android:statusBarColor">@color/c_eef5ee</item>
+                  <item name="android:navigationBarColor">@color/c_eef5ee</item>
+                  <item name="android:windowLightStatusBar">true</item>
+              </style>
+              <style name="Splash_020a05" parent="AppTheme">
+                  <item name="android:windowBackground">@color/c_020a05</item>
+                  <item name="android:windowSplashScreenBackground">@color/c_020a05</item>
+                  <item name="android:statusBarColor">@color/c_020a05</item>
+                  <item name="android:navigationBarColor">@color/c_020a05</item>
+                  <item name="android:windowLightStatusBar">false</item>
               </style>
           </resources>
           EOF
@@ -968,16 +1056,41 @@ jobs:
                   try { vb.vibrate(20); } catch (Exception e) {}
               }
 
-              @JavascriptInterface public String read(String path) {
+              private android.content.pm.ShortcutInfo shortcut(String id, String label) {
+                  android.content.Intent i = new android.content.Intent(a, MainActivity.class);
+                  i.setAction(android.content.Intent.ACTION_VIEW);
+                  i.putExtra("rid", id);
+                  i.addFlags(android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                  return new android.content.pm.ShortcutInfo.Builder(a, "r" + id)
+                          .setShortLabel(label.length() > 12 ? label.substring(0, 12) : label)
+                          .setLongLabel(label)
+                          .setIcon(android.graphics.drawable.Icon.createWithResource(a, R.mipmap.ic_launcher))
+                          .setIntent(i)
+                          .build();
+              }
+
+              @JavascriptInterface public boolean pin(String id, String label) {
                   try {
-                      InputStream in = a.getAssets().open(path);
-                      ByteArrayOutputStream o = new ByteArrayOutputStream();
-                      byte[] b = new byte[8192];
-                      int n;
-                      while ((n = in.read(b)) > 0) o.write(b, 0, n);
-                      in.close();
-                      return o.toString("UTF-8");
-                  } catch (Exception e) { return ""; }
+                      if (android.os.Build.VERSION.SDK_INT < 26) return false;
+                      android.content.pm.ShortcutManager sm = a.getSystemService(android.content.pm.ShortcutManager.class);
+                      if (sm == null || !sm.isRequestPinShortcutSupported()) return false;
+                      return sm.requestPinShortcut(shortcut(id, label), null);
+                  } catch (Exception e) { return false; }
+              }
+
+              @JavascriptInterface public void setShortcuts(String json) {
+                  try {
+                      if (android.os.Build.VERSION.SDK_INT < 26) return;
+                      android.content.pm.ShortcutManager sm = a.getSystemService(android.content.pm.ShortcutManager.class);
+                      if (sm == null) return;
+                      org.json.JSONArray arr = new org.json.JSONArray(json);
+                      java.util.List<android.content.pm.ShortcutInfo> l = new java.util.ArrayList<>();
+                      for (int k = 0; k < arr.length() && k < 4; k++) {
+                          org.json.JSONArray x = arr.getJSONArray(k);
+                          l.add(shortcut(x.getString(0), x.getString(1)));
+                      }
+                      sm.setDynamicShortcuts(l);
+                  } catch (Exception e) {}
               }
           }
           EOF2
@@ -1192,6 +1305,7 @@ jobs:
                   }
 
                   web = new WebView(this);
+                  applyBoot();
                   FrameLayout root = new FrameLayout(this);
                   root.addView(web, new FrameLayout.LayoutParams(-1, -1));
                   setContentView(root);
@@ -1212,7 +1326,12 @@ jobs:
                       }
                   });
 
-                  web.setWebViewClient(new WebViewClient());
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public void onPageFinished(WebView v, String u) {
+                          openShortcut(getIntent());
+                      }
+                  });
                   web.setWebChromeClient(new WebChromeClient() {
                       @Override
                       public void onPermissionRequest(final PermissionRequest req) {
@@ -1244,6 +1363,35 @@ jobs:
                   web.addJavascriptInterface(new IrBridge(this), "IrNative");
                   web.addJavascriptInterface(qta.bridge(), "AndroidBridge");
                   web.loadUrl("file:///android_asset/index.html");
+              }
+
+              /** Pintasan remote di layar utama membuka remote yang dipilih. */
+              private void openShortcut(Intent i) {
+                  String id = i == null ? null : i.getStringExtra("rid");
+                  if (id == null || web == null) return;
+                  i.removeExtra("rid");
+                  web.evaluateJavascript("window.irOpenFav&&irOpenFav(" + JSONObject.quote(id) + ")", null);
+              }
+
+              @Override
+              protected void onNewIntent(Intent i) {
+                  super.onNewIntent(i);
+                  openShortcut(i);
+              }
+
+              /** Pakai warna tema terakhir sebelum halaman selesai dimuat, supaya tidak berkedip. */
+              private void applyBoot() {
+                  android.content.SharedPreferences p = getSharedPreferences("ui", Context.MODE_PRIVATE);
+                  if (!p.contains("bg")) return;
+                  int col = p.getInt("bg", Color.WHITE);
+                  boolean light = p.getBoolean("light", true);
+                  getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(col));
+                  web.setBackgroundColor(col);
+                  getWindow().setStatusBarColor(col);
+                  getWindow().setNavigationBarColor(col);
+                  View d = getWindow().getDecorView();
+                  int f = d.getSystemUiVisibility();
+                  d.setSystemUiVisibility(light ? (f | 0x2010) : (f & ~0x2010));
               }
 
               /** Simpan ke folder Download. Android 10+ mengembalikan Uri, di bawahnya null. */
@@ -1423,6 +1571,14 @@ jobs:
                                   hx = "#" + hx.charAt(1) + hx.charAt(1) + hx.charAt(2) + hx.charAt(2) + hx.charAt(3) + hx.charAt(3);
                               }
                               int col = Color.parseColor(hx);
+                          getSharedPreferences("ui", Context.MODE_PRIVATE).edit()
+                                  .putInt("bg", col).putBoolean("light", light).apply();
+                          web.setBackgroundColor(col);
+                          getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(col));
+                          if (Build.VERSION.SDK_INT >= 33) {
+                              int st = getResources().getIdentifier(String.format("Splash_%06x", col & 0xffffff), "style", getPackageName());
+                              if (st != 0) getSplashScreen().setSplashScreenTheme(st);
+                          }
                               getWindow().setStatusBarColor(col);
                               getWindow().setNavigationBarColor(col);
                               View d = getWindow().getDecorView();
@@ -1511,74 +1667,6 @@ jobs:
               im.resize((s,s),Image.LANCZOS).save(o+'/ic_launcher.png')
           PY
 
-
-      - name: Database remote IR
-        run: |
-          set -e
-          A=$GITHUB_WORKSPACE/_apk/app/src/main/assets
-          mkdir -p $A/ir
-          cat > /tmp/irdb.py <<'PY'
-          import os, re, json, hashlib, sys
-          R = sys.argv[1]; O = sys.argv[2]
-          LE = lambda s: int.from_bytes(bytes(int(x, 16) for x in s.split()), 'little')
-          PROTO = {'NEC', 'NECext', 'Samsung32', 'SIRC', 'SIRC15', 'SIRC20', 'RC5', 'RC5X', 'RC6'}
-          def parse(path):
-              out, cur = {}, {}
-              def flush():
-                  n = cur.get('name')
-                  if not n or n in out: return
-                  try:
-                      if cur.get('type') == 'parsed' and cur.get('protocol') in PROTO:
-                          out[n] = [cur['protocol'], LE(cur['address']), LE(cur['command'])]
-                      elif cur.get('type') == 'raw':
-                          t = [int(x) for x in cur['data'].split()]
-                          if 4 <= len(t) <= 1400:
-                              out[n] = ['RAW', int(cur.get('frequency', 38000)), ' '.join(str(max(10, round(x / 10) * 10)) for x in t)]
-                  except Exception:
-                      pass
-              for ln in open(path, encoding='utf-8', errors='ignore'):
-                  ln = ln.strip()
-                  if ln.startswith('#') or not ln:
-                      flush(); cur.clear(); continue
-                  if ':' in ln:
-                      k, v = ln.split(':', 1); cur[k.strip()] = v.strip()
-              flush()
-              return out
-          slug = lambda x: re.sub(r'[^a-z0-9]+', '_', x.lower()).strip('_') or 'x'
-          D = {}
-          for dp, dn, fn in os.walk(R):
-              dn[:] = [d for d in dn if not d.startswith('.')]
-              for f in fn:
-                  if not f.endswith('.ir'): continue
-                  p = os.path.relpath(os.path.join(dp, f), R).split(os.sep)
-                  if p[0] == '_Converted_': p = p[1:]
-                  if len(p) < 2 or p[0].startswith('_'): continue
-                  cat = p[0]; brand = p[1] if len(p) >= 3 else 'Lainnya'
-                  b = parse(os.path.join(dp, f))
-                  if b: D.setdefault(cat, {}).setdefault(brand, []).append([os.path.splitext(f)[0].replace('_', ' '), b])
-          idx = {'cats': []}; tot = 0
-          for cat in sorted(D):
-              cs = slug(cat); os.makedirs(os.path.join(O, cs), exist_ok=True); bl = []
-              for brand in sorted(D[cat], key=str.lower):
-                  seen, ms = set(), []
-                  for m in sorted(D[cat][brand], key=lambda m: -len(m[1])):
-                      h = hashlib.md5(json.dumps(m[1], sort_keys=True).encode()).hexdigest()
-                      if h in seen: continue
-                      seen.add(h); ms.append(m)
-                      if len(ms) >= 60: break
-                  bs = slug(brand)
-                  json.dump(ms, open(os.path.join(O, cs, bs + '.json'), 'w'), separators=(',', ':'))
-                  bl.append([brand.replace('_', ' '), bs, len(ms)]); tot += len(ms)
-              idx['cats'].append({'id': cs, 'name': cat, 'brands': bl})
-          json.dump(idx, open(os.path.join(O, 'index.json'), 'w'), separators=(',', ':'))
-          print('kategori', len(idx['cats']), 'remote', tot)
-          PY
-          if git clone --depth 1 https://github.com/Lucaslhm/Flipper-IRDB /tmp/irdb >/dev/null 2>&1; then
-            python3 /tmp/irdb.py /tmp/irdb $A/ir
-          else
-            echo '{"cats":[]}' > $A/ir/index.json
-            echo "::warning::Database remote IR gagal diunduh, menu Remote kosong"
-          fi
 
       - name: Versi APK + kunci tetap
         env:
