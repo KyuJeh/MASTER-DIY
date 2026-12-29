@@ -359,6 +359,10 @@ body{background:var(--bg)}#v-home{background:transparent}
 .pxi.one .pxg>div:first-child b{color:var(--act)}
 .pxnote{margin-top:14px;font-size:12px;color:var(--mute);font-weight:600;line-height:1.4}
 .pxq{margin-top:8px;font-weight:900;color:var(--tx)}
+/* rincian per filter */
+.flr.flx{display:block}.flh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.flg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;margin-top:8px;text-align:left}
+.flg small{display:block;font-size:11px;line-height:1.2;color:var(--mute)}.flg b{font-size:15px}
 /* Data Keep: bulat pilih */
 .dki{position:relative}
 .dkt{padding-right:34px}
@@ -2610,7 +2614,7 @@ $('#kgo').onclick=()=>{
 };
 (async()=>{try{const d=await idb.get('tarikan');if(d){buildPC(d.rows);PC.t=d.t}const k=await idb.get('keep');if(k)KP=k;const h=await idb.get('khist');if(h)HS=h}catch(e){}buildKX();pcUi();kUi();dkUi()})();
 /* ===== Data Keep ===== */
-Object.assign(EN,{'QTY minus':'Negative QTY','QTY lebih dari 1100':'QTY above 1100','QTY mengandung huruf':'QTY contains letters','Tampilkan stok 0':'Show zero stock','Stok 0 disembunyikan':'Zero stock hidden','Tidak ada di tarikan data':'Not in pulled data','Belum ada nomor keep di tarikan':'No keep number in pulled data','Terdisplay Sedikit':'Low display','Kosong terendah':'Lowest empty','Berikutnya':'Next','Tertinggi':'Highest','Semua kosong':'All empty','Tidak ada yang kosong':'None empty','Warna':'Color','Kuning':'Yellow','Biru':'Blue','Blur gambar':'Image blur','Samudra':'Ocean','Galaksi':'Galaxy','Hutan':'Forest','SKU mengandung huruf':'SKU contains letters','Format nomor box salah':'Wrong box number format','Format nomor box: 1 huruf + 3 angka + 1 huruf (opsional), contoh C002, B021A':'Box number format: 1 letter + 3 digits + 1 optional letter, e.g. C002, B021A','Terpajang':'On display','Pilih semua':'Select all','Batal pilih semua':'Deselect all','Keep':'Keep','Salin':'Copy','disalin':'copied','Tidak ada di keep':'Not in keep','Data keep dari link spreadsheet, double box dan box urut':'Keep data from spreadsheet link, double box and sequential box','Semua':'All','Double box':'Double box','Box urut':'Sequential box','Anomali':'Anomalies','Riwayat Perubahan':'Change History','Cari keep / SKU':'Search keep / SKU','Belum ada data. Tekan tombol hijau untuk unduh':'No data yet. Tap the green button to download','Belum ada data. Atur Upload link data keep di panel samping':'No data yet. Set the keep data link in the side panel','Tidak ada hasil':'No results','Atur link data keep di panel samping':'Set the keep data link in the side panel','Simpan link':'Save link','Salah submit':'Wrong submit','Beda kode':'Different code','Belum hapus':'Not removed','Belum greentag':'No greentag yet','Upload Tarikan Data dulu':'Upload Pulled Data first','Tidak ada anomali':'No anomalies','Belum ada riwayat':'No history yet','Ditambah':'Added','Dikurangi':'Removed','Qty berubah':'Qty changed','anomali':'anomalies','Harga':'Price'});
+Object.assign(EN,{'Baris':'Rows','QTY minus':'Negative QTY','QTY lebih dari 1100':'QTY above 1100','QTY mengandung huruf':'QTY contains letters','Tampilkan stok 0':'Show zero stock','Stok 0 disembunyikan':'Zero stock hidden','Tidak ada di tarikan data':'Not in pulled data','Belum ada nomor keep di tarikan':'No keep number in pulled data','Terdisplay Sedikit':'Low display','Kosong terendah':'Lowest empty','Berikutnya':'Next','Tertinggi':'Highest','Semua kosong':'All empty','Tidak ada yang kosong':'None empty','Warna':'Color','Kuning':'Yellow','Biru':'Blue','Blur gambar':'Image blur','Samudra':'Ocean','Galaksi':'Galaxy','Hutan':'Forest','SKU mengandung huruf':'SKU contains letters','Format nomor box salah':'Wrong box number format','Format nomor box: 1 huruf + 3 angka + 1 huruf (opsional), contoh C002, B021A':'Box number format: 1 letter + 3 digits + 1 optional letter, e.g. C002, B021A','Terpajang':'On display','Pilih semua':'Select all','Batal pilih semua':'Deselect all','Keep':'Keep','Salin':'Copy','disalin':'copied','Tidak ada di keep':'Not in keep','Data keep dari link spreadsheet, double box dan box urut':'Keep data from spreadsheet link, double box and sequential box','Semua':'All','Double box':'Double box','Box urut':'Sequential box','Anomali':'Anomalies','Riwayat Perubahan':'Change History','Cari keep / SKU':'Search keep / SKU','Belum ada data. Tekan tombol hijau untuk unduh':'No data yet. Tap the green button to download','Belum ada data. Atur Upload link data keep di panel samping':'No data yet. Set the keep data link in the side panel','Tidak ada hasil':'No results','Atur link data keep di panel samping':'Set the keep data link in the side panel','Simpan link':'Save link','Salah submit':'Wrong submit','Beda kode':'Different code','Belum hapus':'Not removed','Belum greentag':'No greentag yet','Upload Tarikan Data dulu':'Upload Pulled Data first','Tidak ada anomali':'No anomalies','Belum ada riwayat':'No history yet','Ditambah':'Added','Dikurangi':'Removed','Qty berubah':'Qty changed','anomali':'anomalies','Harga':'Price'});
 let HS=[],DK={tab:0,q:'',items:[],shown:0,sel:new Set(),fl:''},KX=null,dkT=null;
 const baseOf=k=>String(k).trim().toUpperCase().replace(/(\d)[A-Z]+$/,'$1');
 const cmpN=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true});
@@ -2637,11 +2641,19 @@ const flRows=rs=>DK.fl?rs.filter(r=>flOk(r[0])):rs;
 const flName=id=>id==='x'?tr('Format lain'):tr((FL.find(x=>x[0]===id)||['','Semua'])[1]);
 const flBtn=()=>'<button class="chip flb'+(DK.fl?' on':'')+'">'+FLI+'<span>'+esc(DK.fl?(DK.fl==='rc'?'Receiving':DK.fl==='dll'?'Dll':flName(DK.fl)):'Filter')+'</span></button>';
 const FLI='<svg class="i" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>';
+function fltStat(id){
+  const old=DK.fl;DK.fl=id;
+  const rs=flRows(KP.rows),has=x=>flRows(KX.bySku.get(x)).length;
+  const st={box:new Set(rs.map(r=>String(r[0]).trim().toUpperCase())).size,sku:new Set(rs.map(r=>r[1])).size,
+    qty:rs.reduce((a,r)=>a+(r[6]?0:(Number(r[3])||0)),0),row:rs.length,
+    dbl:KX.dbl.filter(has).length,urt:KX.urt.filter(has).length,low:PC.rows.length?dkLow().length:null};
+  DK.fl=old;return st;
+}
 function fltDraw(){
-  const m=new Map();for(const r of KP.rows){const k=String(r[0]).trim().toUpperCase(),f=flOf(k);if(!m.has(f))m.set(f,new Set());m.get(f).add(k)}
-  const all=[...m.values()].reduce((a,x)=>a+x.size,0);
-  const row=(id,name,n)=>'<div class="flr'+(DK.fl===id?' on':'')+'"><span><b>'+esc(name)+'</b> ['+fmtN(n)+' '+esc(tr('dus'))+']</span><button class="chip" data-fl="'+id+'">'+(id?'ONLY':esc(tr('Tampilkan')))+'</button></div>';
-  $('#fltB').innerHTML=row('',tr('Semua'),all)+FL.map(f=>row(f[0],tr(f[1]),(m.get(f[0])||new Set()).size)).join('')+(m.has('x')?row('x',tr('Format lain'),m.get('x').size):'');
+  const cell=(l,v)=>'<span><small>'+esc(tr(l))+'</small><b>'+(v===null?'-':fmtN(v))+'</b></span>';
+  const row=(id,name)=>{const s=fltStat(id);return '<div class="flr flx'+(DK.fl===id?' on':'')+'"><div class="flh"><b>'+esc(name)+'</b><button class="chip" data-fl="'+id+'">'+(id?'ONLY':esc(tr('Tampilkan')))+'</button></div><div class="flg">'+cell('Box',s.box)+cell('SKU',s.sku)+cell('Total QTY',s.qty)+cell('Baris',s.row)+cell('Double box',s.dbl)+cell('Box urut',s.urt)+cell('Terdisplay Sedikit',s.low)+'</div></div>'};
+  const other=KP.rows.some(r=>flOf(r[0])==='x');
+  $('#fltB').innerHTML=row('',tr('Semua'))+FL.map(f=>row(f[0],tr(f[1]))).join('')+(other?row('x',tr('Format lain')):'');
 }
 function fltOpen(){fltDraw();$('#flt').classList.add('on')}
 function dkTags(sku){let h='';if(KX.dset.has(sku))h+='<span class="tg">'+esc(tr('Double box'))+'</span>';if(KX.uset.has(sku))h+='<span class="tg u">'+esc(tr('Box urut'))+'</span>';return h}
@@ -2721,7 +2733,8 @@ function dkMore(){const l=$('#dkl');if(!l||DK.shown>=DK.items.length)return;cons
 $('#v-dk').addEventListener('scroll',e=>{const v=e.target;if(v.scrollTop+v.clientHeight>v.scrollHeight-600)dkMore()});
 function dkUi(){
   const n=KP.rows.length;
-  $('#dkSub').textContent=n?fmtN(KX.boxes)+' box, '+fmtN(KX.skus)+' SKU, '+tstr(KP.t):tr('Belum ada data');
+  const fs=n&&DK.fl?fltStat(DK.fl):null;
+  $('#dkSub').textContent=n?fmtN(fs?fs.box:KX.boxes)+' box, '+fmtN(fs?fs.sku:KX.skus)+' SKU, '+tstr(KP.t):tr('Belum ada data');
   const L=[['Semua',flRows(KP.rows).length],['Double box',KX.dbl.filter(s=>flRows(KX.bySku.get(s)).length).length],['Box urut',KX.urt.filter(s=>flRows(KX.bySku.get(s)).length).length],['Terdisplay Sedikit',dkLow().length]];
   document.querySelectorAll('#sgDk button').forEach((b,i)=>{b.innerHTML=esc(tr(L[i][0]))+'<span class="cn">'+L[i][1]+'</span>'});
   dkInfoUi();
@@ -4138,8 +4151,9 @@ pgEnsure();pgUi();pgDraw();
 
 /* ===== Versi + riwayat perubahan ===== */
 Object.assign(EN,{'Riwayat perubahan':'Change log','Terbaru':'Latest'});
-const APP_VER='3.7';
+const APP_VER='3.8';
 const CHANGELOG=[
+  {v:'3.8',items:['Data Keep: filter menampilkan jumlah box, SKU, total QTY, baris, double box, box urut, dan terdisplay sedikit']},
   {v:'3.7',items:['Teks tidak bisa diblok lagi di luar kolom ketik']},
   {v:'3.6',items:['Tema dan warna pilihan tidak kembali ke bawaan saat aplikasi dibuka lagi','Animasi tema lebih ringan']},
   {v:'3.5',items:['Data Keep: tombol filter sebaris dengan info nomor keep dan tetap terlihat saat digulir']},
