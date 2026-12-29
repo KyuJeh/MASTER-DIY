@@ -681,7 +681,7 @@ html.pgmove #bgfx i,html.pgmove #bgfx i::before{animation-play-state:paused!impo
 .updc small{display:block;margin:10px 0 16px;font-size:12px;color:var(--mute);font-weight:700}
 .updc button{display:block;width:100%;border-radius:14px;padding:13px;font:inherit;font-weight:800;border:0}
 #updGo{background:var(--ac);color:var(--acx)}
-#updRe{background:none;color:var(--mute);margin-top:6px}
+#updRe,#updWeb{background:none;color:var(--mute);margin-top:6px}
 .ver.upd::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--bad);margin-left:5px;vertical-align:1px}
 .clb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;font-size:12.5px;font-weight:700;color:var(--mute)}
 
@@ -897,10 +897,12 @@ html.typing #bgfx i,html.typing #bgfx i::before{animation-play-state:paused!impo
     <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
     <h2 id="updH" data-t>Wajib update</h2>
     <p data-t>Versi baru sudah tersedia. Perbarui dulu untuk melanjutkan.</p>
-    <p data-t>Setelah selesai diunduh, buka file APK lalu pilih Pasang / Update. Jangan hapus aplikasi lama.</p>
+    <p data-t>Setelah selesai diunduh, pilih Pasang / Update. Jangan hapus aplikasi lama.</p>
     <small id="updV"></small>
+    <p id="updS"></p>
     <button id="updGo" data-t>Perbarui sekarang</button>
     <button id="updRe" data-t>Cek lagi</button>
+    <button id="updWeb" style="display:none" data-t>Unduh lewat browser</button>
   </div>
 </div>
 <script>
@@ -4111,8 +4113,9 @@ pgEnsure();pgUi();pgDraw();
 
 /* ===== Versi + riwayat perubahan ===== */
 Object.assign(EN,{'Riwayat perubahan':'Change log','Terbaru':'Latest'});
-const APP_VER='3.2';
+const APP_VER='3.3';
 const CHANGELOG=[
+  {v:'3.3',items:['Update diunduh dan dipasang langsung dari dalam aplikasi','Kunci aplikasi tetap, supaya update bisa menimpa versi lama']},
   {v:'3.2',items:['Perbaikan kedip saat pindah aplikasi (layar tidak lagi kosong sesaat)']},
   {v:'3.1',items:['Panel samping dan lembar pilihan kini bergeser masuk dan keluar seperti kartu']},
   {v:'3.0',items:['Data Keep dan anomali: filter Lantai 1, Lantai 2, Lantai 3, Dll (MISC), dan Keep In Receiving','Animasi tema tetap berjalan saat panel samping terbuka','Perbaikan kedip panel samping di Money Counter','Pesan kosong Text To QR dan Pengingat di tengah layar']},
@@ -4145,7 +4148,7 @@ $('#verB').onclick=e=>{e.stopPropagation();clRender();$('#cl').classList.add('on
 $('#cl').onclick=e=>{if(e.target.id==='cl'||e.target.closest('.s2x'))$('#cl').classList.remove('on')};
 
 /* ===== Pemberitahuan update (GitHub Releases) ===== */
-Object.assign(EN,{'Update tersedia':'Update available','Perbarui sekarang':'Update now','Build terpasang':'Installed build','Cek update':'Check for updates','Sudah versi terbaru':'You are on the latest version','Gagal memeriksa update':'Could not check for updates','Versi':'Version','Wajib update':'Update required','Versi baru sudah tersedia. Perbarui dulu untuk melanjutkan.':'A new version is available. Please update to continue.','Setelah selesai diunduh, buka file APK lalu pilih Pasang / Update. Jangan hapus aplikasi lama.':'After the download finishes, open the APK and choose Install / Update. Do not uninstall the old app.','Cek lagi':'Check again'});
+Object.assign(EN,{'Update tersedia':'Update available','Perbarui sekarang':'Update now','Build terpasang':'Installed build','Cek update':'Check for updates','Sudah versi terbaru':'You are on the latest version','Gagal memeriksa update':'Could not check for updates','Versi':'Version','Wajib update':'Update required','Versi baru sudah tersedia. Perbarui dulu untuk melanjutkan.':'A new version is available. Please update to continue.','Setelah selesai diunduh, pilih Pasang / Update. Jangan hapus aplikasi lama.':'When the download finishes, choose Install / Update. Do not uninstall the old app.','Mengunduh':'Downloading','Pasang sekarang':'Install now','Sudah diizinkan, pasang':'Allowed, install','Coba unduh lagi':'Try again','Unduh lewat browser':'Download in browser','Aktifkan "Izinkan dari sumber ini", kembali, lalu tekan tombol di bawah.':'Turn on "Allow from this source", come back, then tap the button below.','Unduhan gagal, cek koneksi internet.':'Download failed, check your connection.','Cek lagi':'Check again'});
 const APP_BUILD='__VERSION__',APP_REPO='__REPO__';
 let UPD=null;
 function verCmp(a,b){
@@ -4194,7 +4197,17 @@ async function updCheck(force){
   }catch(e){if(force)toast('Gagal memeriksa update')}
   updBusy=false;
 }
-$('#updGo').onclick=()=>{if(UPD)openLinkX(UPD.url)};
+/* unduh dan pasang langsung dari dalam aplikasi */
+$('#updGo').onclick=()=>{
+  if(!UPD)return;
+  if(window.Android&&Android.installUpdate)Android.installUpdate(UPD.url,UPD.v);else openLinkX(UPD.url);
+};
+$('#updWeb').onclick=()=>{if(UPD)openLinkX(UPD.url)};
+window.onUpdState=(st,p)=>{
+  $('#updGo').textContent=st==='unduh'?tr('Mengunduh')+' '+p+'%':st==='siap'?tr('Pasang sekarang'):st==='izin'?tr('Sudah diizinkan, pasang'):tr('Coba unduh lagi');
+  $('#updS').textContent=st==='izin'?tr('Aktifkan "Izinkan dari sumber ini", kembali, lalu tekan tombol di bawah.'):st==='gagal'?tr('Unduhan gagal, cek koneksi internet.'):'';
+  if(st==='gagal')$('#updWeb').style.display='block';
+};
 $('#updRe').onclick=()=>updCheck(true);
 document.addEventListener('click',e=>{if(e.target.closest('#updNow'))updCheck(true)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck(false)});
