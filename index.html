@@ -2651,7 +2651,7 @@ function fltStat(id){
 }
 function fltDraw(){
   const cell=(l,v)=>'<span><small>'+esc(tr(l))+'</small><b>'+(v===null?'-':fmtN(v))+'</b></span>';
-  const row=(id,name)=>{const s=fltStat(id);return '<div class="flr flx'+(DK.fl===id?' on':'')+'"><div class="flh"><b>'+esc(name)+'</b><button class="chip" data-fl="'+id+'">'+(id?'ONLY':esc(tr('Tampilkan')))+'</button></div><div class="flg">'+cell('Box',s.box)+cell('SKU',s.sku)+cell('Total QTY',s.qty)+cell('Baris',s.row)+cell('Double box',s.dbl)+cell('Box urut',s.urt)+cell('Terdisplay Sedikit',s.low)+'</div></div>'};
+  const row=(id,name)=>{const s=fltStat(id);return '<div class="flr flx'+(DK.fl===id?' on':'')+'"><div class="flh"><b>'+esc(name)+'</b><button class="chip" data-fl="'+id+'">'+esc(tr('Tampilkan').toUpperCase())+'</button></div><div class="flg">'+cell('Box',s.box)+cell('SKU',s.sku)+cell('Total QTY',s.qty)+cell('Baris',s.row)+cell('Double box',s.dbl)+cell('Box urut',s.urt)+cell('Terdisplay Sedikit',s.low)+'</div></div>'};
   const other=KP.rows.some(r=>flOf(r[0])==='x');
   $('#fltB').innerHTML=row('',tr('Semua'))+FL.map(f=>row(f[0],tr(f[1]))).join('')+(other?row('x',tr('Format lain')):'');
 }
