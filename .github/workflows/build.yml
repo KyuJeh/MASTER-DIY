@@ -83,6 +83,17 @@ jobs:
                       keyPassword 'android'
                   }
               }
+              buildTypes {
+                  release {
+                      debuggable false
+                      minifyEnabled false
+                      signingConfig signingConfigs.debug
+                  }
+              }
+              lint {
+                  checkReleaseBuilds false
+                  abortOnError false
+              }
               compileOptions {
                   sourceCompatibility JavaVersion.VERSION_17
                   targetCompatibility JavaVersion.VERSION_17
@@ -1807,17 +1818,17 @@ jobs:
 
       - name: Build APK
         working-directory: _apk
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleRelease --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: MASTER-DIY
-          path: _apk/app/build/outputs/apk/debug/app-debug.apk
+          path: _apk/app/build/outputs/apk/release/app-release.apk
 
       - name: Buat Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp _apk/app/build/outputs/apk/debug/app-debug.apk MASTER-DIY.apk
+          cp _apk/app/build/outputs/apk/release/app-release.apk MASTER-DIY.apk
           printf '{"v":"%s"}' "$VER" > version.json
           gh release create "v$VER" MASTER-DIY.apk version.json --title "Versi $VER" --notes "Update $VER"
