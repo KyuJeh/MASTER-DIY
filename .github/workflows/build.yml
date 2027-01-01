@@ -1541,6 +1541,44 @@ jobs:
                   }
 
                   @JavascriptInterface
+                  public String posmPdf(String data) {
+                      try {
+                          java.io.File f = new java.io.File(getCacheDir(), "posm.pdf");
+                          try (java.io.OutputStream o = new java.io.FileOutputStream(f)) {
+                              o.write(android.util.Base64.decode(data, android.util.Base64.DEFAULT));
+                          }
+                          try (android.graphics.pdf.PdfRenderer r = new android.graphics.pdf.PdfRenderer(android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY));
+                               android.graphics.pdf.PdfRenderer.Page p = r.openPage(0)) {
+                              float k = Math.min(900f / p.getHeight(), 12000f / p.getWidth());
+                              android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(Math.round(p.getWidth() * k), Math.round(p.getHeight() * k), android.graphics.Bitmap.Config.ARGB_8888);
+                              bm.eraseColor(-1);
+                              p.render(bm, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_PRINT);
+                              java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                              bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, out);
+                              return android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP);
+                          }
+                      } catch (Exception e) { return ""; }
+                  }
+
+                  @JavascriptInterface
+                  public String posmSave(String data, final String name, final String mime, final boolean share) {
+                      try {
+                          final android.net.Uri u = writeToDownloads(name, android.util.Base64.decode(data, android.util.Base64.DEFAULT), mime);
+                          if (share && u != null) {
+                              runOnUiThread(() -> {
+                                  android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND).setType(mime);
+                                  i.putExtra(android.content.Intent.EXTRA_STREAM, u);
+                                  i.setClipData(android.content.ClipData.newRawUri(name, u));
+                                  i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                  startActivity(android.content.Intent.createChooser(i, "Bagikan file"));
+                              });
+                              return "Pilih tujuan";
+                          }
+                          return "Tersimpan di folder Download";
+                      } catch (Exception e) { return "Gagal menyimpan"; }
+                  }
+
+                  @JavascriptInterface
                   public void openLink(final String url) {
                       runOnUiThread(() -> {
                           try {
