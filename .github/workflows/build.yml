@@ -48,6 +48,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js -o $A/assets/exceljs.min.js || echo "exceljs: pakai CDN saat jalan"
           curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js -o $A/assets/xlsx.full.min.js || echo "xlsx: pakai CDN saat jalan"
+          curl -fsSL https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js -o $A/assets/xlsx.bundle.js
           curl -fsSL "https://cdn.jsdelivr.net/npm/@fontsource-variable/nunito@5/files/nunito-latin-wght-normal.woff2" -o $A/assets/nunito.woff2 || echo "font Nunito gagal diunduh, pakai font bawaan"
 
           cat > $P/settings.gradle <<'EOF'
