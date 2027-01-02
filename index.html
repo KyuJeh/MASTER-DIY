@@ -2953,6 +2953,18 @@ function diffKeep(o,n){
   for(const [k,r] of om)if(!nm.has(k))rem.push(r);
   return {add,rem,chg};
 }
+/* pindahkan centang ke nomor keep terbaru setelah data diperbarui */
+function selRemap(oldRows){
+  const had=new Set(oldRows.map(r=>r[0]+'\t'+r[1])),next=new Set();
+  DK.sel.forEach(k=>{
+    const t=k.slice(0,1),v=k.slice(2),sku=t==='r'?v.slice(v.indexOf('\t')+1):v,rs=KX.bySku.get(sku);
+    if(!rs){next.add('n\t'+sku);return}
+    if(t==='s'||(t==='r'&&rs.some(r=>r[0]+'\t'+r[1]===v))){next.add(k);return}
+    const baru=rs.filter(r=>!had.has(r[0]+'\t'+r[1]));
+    (baru.length?baru:rs).forEach(r=>next.add('r\t'+r[0]+'\t'+r[1]));
+  });
+  DK.sel=next;
+}
 async function keepUpdate(){
   if(!keepLink){toast('Atur link data keep di panel samping');return}
   const url=sheetUrl(keepLink);if(!url){toast('Link tidak valid');return}
@@ -2968,8 +2980,8 @@ async function keepUpdate(){
         HS=HS.slice(0,30);await idb.set('khist',HS);
       }
     }
-    KP={rows,t:Date.now()};await idb.set('keep',KP);
-    buildKX();kUi();dkUi();toast('Data keep diperbarui');
+    const lama=KP.rows;KP={rows,t:Date.now()};await idb.set('keep',KP);
+    buildKX();selRemap(lama);kUi();dkUi();toast('Data keep diperbarui');
   }catch(err){toast('Gagal mengunduh, cek link dan koneksi')}
   finally{b.classList.remove('spin')}
 }
