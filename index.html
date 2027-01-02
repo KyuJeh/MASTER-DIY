@@ -2838,7 +2838,7 @@ function linesOfKey(k){
   const t=k.slice(0,1),v=k.slice(2);
   if(t==='r')return [v];
   if(t==='n')return ['-\t'+v];
-  const rs=flRows(KX.bySku.get(v)||[]).slice().sort((a,b)=>cmpN(a[0],b[0]));
+  const all=KX.bySku.get(v)||[],f=flRows(all),rs=(f.length?f:all).slice().sort((a,b)=>cmpN(a[0],b[0]));
   return rs.map(r=>r[0]+'\t'+r[1]);
 }
 const selBtn=k=>'<button class="sel'+(DK.sel.has(k)?' on':'')+'" data-k="'+esc(k)+'" aria-label="Pilih">'+SELI+'</button>';
@@ -3034,7 +3034,7 @@ $('#anBody').addEventListener('click',e=>{if(e.target.closest('.flb'))fltOpen()}
 $('#flt').onclick=e=>{
   if(e.target.id==='flt'||e.target.closest('.s2x')){$('#flt').classList.remove('on');return}
   const b=e.target.closest('[data-fl]');if(!b)return;
-  DK.fl=b.dataset.fl;DK.sel.clear();$('#flt').classList.remove('on');dkUi();
+  DK.fl=b.dataset.fl;$('#flt').classList.remove('on');dkUi();
   if($('#an').classList.contains('on')){anRender();$('#anBody').scrollTop=0}
 };
 $('#sgAn').onclick=e=>{const b=e.target.closest('button');if(!b)return;setSeg('#sgAn',b.dataset.v);anRender()};
@@ -3078,7 +3078,7 @@ $('#dkMain').addEventListener('click',e=>{
 $('#dkCopy').onclick=()=>{
   const out=[],seen=new Set();
   DK.sel.forEach(k=>linesOfKey(k).forEach(l=>{if(!seen.has(l)){seen.add(l);out.push(l)}}));
-  if(out.length&&copyTxt(out.join('\n'))){toast(out.length+' SKU '+tr('disalin'));DK.sel.clear();dkSync()}
+  if(out.length&&copyTxt(out.join('\n'))){toast(out.length+' SKU '+tr('disalin'))}
 };
 $('#pcSw').onclick=()=>{const v=$('#pcq').value.trim();show('dk');DK.tab=0;setSeg('#sgDk','0');DK.q=v;$('#dkq').value=v;dkRender()};
 $('#dkSw').onclick=()=>{const v=$('#dkq').value.trim();show('pc');if(v){$('#pcq').value=v;pcFind(v,true)}};
@@ -3105,7 +3105,7 @@ async function dkExcel(){
     }else{
       const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name+'.xlsx';a.click();
     }
-    DK.sel.clear();dkSync();
+    
   }catch(e){toast('Gagal menyimpan: '+(e&&e.message||'-'))}
 }
 $('#dkXl').onclick=dkExcel;
@@ -3762,7 +3762,11 @@ function rmRender(){
 }
 /* batal pilih SKU di Data Keep */
 function dkDelDraw(){
-  $('#dkDelB').innerHTML=[...DK.sel].map(k=>{const n=[...new Set(linesOfKey(k).map(l=>l.split('\t')[0]))].join(', ')||k.split('\t').pop();return '<div class="flr"><span style="min-width:0;overflow-wrap:anywhere">'+esc(n)+'</span><button class="chip" data-del="'+esc(k)+'">'+esc(tr('Hapus'))+'</button></div>'}).join('');
+  $('#dkDelB').innerHTML=[...DK.sel].map(k=>{
+    const t=k.slice(0,1),v=k.slice(2),sku=t==='r'?v.slice(v.indexOf('\t')+1):v;
+    let rs=KX.bySku.get(sku)||[];if(t==='r')rs=rs.filter(r=>r[0]+'\t'+r[1]===v);
+    const info=t!=='n'&&rs.length?rs.map(r=>r[0]+' \u00b7 QTY '+(r[6]?r[5]:fmtN(r[3]))):[tr('Tidak ada di keep')];
+    return '<div class="flr"><span style="min-width:0;overflow-wrap:anywhere">SKU '+esc(sku)+info.map(x=>'<br><small>'+esc(x)+'</small>').join('')+'</span><button class="chip" data-del="'+esc(k)+'">'+esc(tr('Hapus'))+'</button></div>'}).join('');
 }
 $('#dkX').onclick=()=>{if(DK.sel.size===1){DK.sel.clear();dkSync()}else{dkDelDraw();$('#dkDel').classList.add('on')}};
 $('#dkDelB').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;DK.sel.delete(b.dataset.del);dkSync();if(DK.sel.size)dkDelDraw();else $('#dkDel').classList.remove('on')};
